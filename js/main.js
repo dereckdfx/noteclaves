@@ -6,8 +6,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const canvas = document.getElementById('escena');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const esMovil = matchMedia('(max-width: 760px)').matches || 'ontouchstart' in window;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.5 : 2));
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x04121f);
@@ -30,7 +31,7 @@ const LARGO = 190;
 const grupo = new THREE.Group();
 scene.add(grupo);
 
-const geoBoya = new THREE.SphereGeometry(0.32, 20, 16);
+const geoBoya = new THREE.SphereGeometry(0.32, esMovil ? 10 : 20, esMovil ? 8 : 16);
 const matOro = new THREE.MeshStandardMaterial({ color: 0xf2b63c, roughness: 0.35, metalness: 0.25 });
 const matAzul = new THREE.MeshStandardMaterial({ color: 0x19b8e6, roughness: 0.35, metalness: 0.1 });
 const matBlanco = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.5 });
@@ -73,7 +74,7 @@ for (let z = 0; z > -LARGO; z -= 12) {
 
 /* ---------- Anillos: puertas doradas y azules que la cámara atraviesa ---------- */
 const anillos = [];
-const geoAnillo = new THREE.TorusGeometry(4.6, 0.09, 14, 90);
+const geoAnillo = new THREE.TorusGeometry(4.6, 0.09, esMovil ? 8 : 14, esMovil ? 48 : 90);
 for (let i = 0; i < 16; i++) {
   const anillo = new THREE.Mesh(geoAnillo, i % 3 === 0 ? matOro : matAzul);
   anillo.position.set(0, 0.4, -6 - i * 12);
@@ -82,7 +83,7 @@ for (let i = 0; i < 16; i++) {
 }
 
 /* ---------- Burbujas ---------- */
-const N_BURBUJAS = 900;
+const N_BURBUJAS = esMovil ? 320 : 900;
 const posBurbujas = new Float32Array(N_BURBUJAS * 3);
 for (let i = 0; i < N_BURBUJAS; i++) {
   posBurbujas[i * 3] = (Math.random() - 0.5) * 22;
@@ -101,7 +102,7 @@ const matRayo = new THREE.MeshBasicMaterial({
   color: 0x19b8e6, transparent: true, opacity: 0.05,
   blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
 });
-for (let i = 0; i < 22; i++) {
+for (let i = 0; i < (esMovil ? 8 : 22); i++) {
   const rayo = new THREE.Mesh(new THREE.PlaneGeometry(1.4 + Math.random() * 2.4, 16), matRayo);
   rayo.position.set((Math.random() - 0.5) * 16, 4, -Math.random() * LARGO);
   rayo.rotation.z = 0.32;
@@ -168,6 +169,7 @@ redimensionar();
 const reloj = new THREE.Clock();
 function animar() {
   requestAnimationFrame(animar);
+  if (document.hidden) return;
   const t = reloj.getElapsedTime();
 
   progresoSuave += (progreso - progresoSuave) * (reducido ? 1 : 0.055);
