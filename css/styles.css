@@ -238,3 +238,13 @@ main section{scroll-margin-top:8rem}
   #coach .cartel,#manifiesto .cartel{align-self:center;width:min(100%,380px)}
   #coach .titular2{font-size:14vw}
 }
+
+#filosofia{display:grid;grid-template-columns:38% minmax(0,1fr);gap:5vw;align-items:center}
+#filosofia figure{grid-area:1/1;width:min(100%,54vh);justify-self:center}
+#filosofia figcaption{margin-top:1rem;text-align:center;color:var(--oro);letter-spacing:.12em;font-size:.85rem}
+#filosofia .palabras{font-size:min(6.4vw,6rem)}
+@media(max-width:760px){
+  #filosofia{display:flex;align-items:stretch;gap:2rem}
+  #filosofia figure{align-self:center;width:min(100%,420px)}
+  #filosofia .palabras{font-size:10vw}
+}
