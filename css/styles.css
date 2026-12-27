@@ -169,3 +169,16 @@ img,svg,canvas{max-width:100%}
 #intro small{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase}
 #intro progress{width:100%;height:3px;accent-color:var(--oro);margin-top:1rem}
 @media(prefers-reduced-motion:reduce){#intro:not([hidden]){transition:none}}
+
+/* Experiencias NTC */
+.viajes{scroll-margin-top:5rem;padding-block:6rem;background:linear-gradient(transparent,#04121fee 5%,#04121fee 95%,transparent)}
+.viajes h2{font:900 clamp(2rem,5vw,5rem)/1 Archivo,sans-serif;text-transform:uppercase;max-width:15em;text-wrap:balance}
+.coleccion{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem 2rem;margin-top:3rem}
+.coleccion article{border-top:2px solid var(--oro);padding-top:1rem}
+.coleccion img{display:block;width:100%;height:auto}
+.coleccion h3{font:900 1.5rem/1.1 Archivo,sans-serif;margin:1rem 0 .6rem}
+.coleccion p{line-height:1.55;color:#cfdfeb}
+.consulta{align-self:flex-start;margin-top:2rem;color:var(--oro);font-weight:700;text-underline-offset:.35em}
+@media(min-width:761px) and (max-width:1190px){.barra-ig{display:none}.barra nav{gap:1rem}.barra nav a{letter-spacing:.04em}}
+@media(max-width:960px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.coleccion{grid-template-columns:1fr;gap:2rem}.viajes{padding-block:9rem}.viajes h2{font-size:8vw}}
