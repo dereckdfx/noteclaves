@@ -217,7 +217,7 @@ for (const m of MODELOS) {
 const nadador = new THREE.Group();      // posición en el mundo
 const nadadorCuerpo = new THREE.Group(); // rotación del cuerpo (clavado / nado)
 nadador.add(nadadorCuerpo);
-nadador.position.set(4.9, 2.95, 3);
+nadador.position.set(4.9, 2.42, 3); nadadorCuerpo.rotation.y = Math.PI; // mira hacia -Z, dirección del carril
 scene.add(nadador);
 let nadadorListo = false;
 loader.load('assets/models/nadador.glb', (gltf) => {
@@ -225,7 +225,7 @@ loader.load('assets/models/nadador.glb', (gltf) => {
   const caja = new THREE.Box3().setFromObject(obj);
   const tam = caja.getSize(new THREE.Vector3());
   const centro = caja.getCenter(new THREE.Vector3());
-  const esc = 3.1 / Math.max(tam.x, tam.y, tam.z); // ~3.1 unidades de alto
+  const esc = 1.95 / tam.y; // GLB: alto en Y (1.09), ancho .52, fondo .21
   obj.scale.setScalar(esc);
   obj.position.set(-centro.x * esc, -centro.y * esc, -centro.z * esc);
   nadadorCuerpo.add(obj);
@@ -278,6 +278,72 @@ const matEstela = new THREE.PointsMaterial({
 const estela = new THREE.Points(geoEstela, matEstela);
 estela.frustumCulled = false;
 scene.add(estela);
+
+
+/* ---------- Monstruo marino simpático del final ---------- */
+const monstruo = new THREE.Group();
+const matMon = new THREE.MeshStandardMaterial({ color: 0x2ec4a6, roughness: 0.55 });
+const matPanza = new THREE.MeshStandardMaterial({ color: 0xd8f7e8, roughness: 0.7 });
+const cuerpoMon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 28, 22), matMon);
+cuerpoMon.scale.set(1.15, 0.95, 1.35); monstruo.add(cuerpoMon);
+const panza = new THREE.Mesh(new THREE.SphereGeometry(1.85, 24, 18), matPanza);
+panza.position.set(0, -0.75, 0.75); panza.scale.set(0.9, 0.75, 1); monstruo.add(panza);
+for (const lado of [-1, 1]) {
+  const ojoB = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  ojoB.position.set(lado * 1.05, 1.25, 2.35); monstruo.add(ojoB);
+  const pupila = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), new THREE.MeshBasicMaterial({ color: 0x10222e }));
+  pupila.position.set(lado * 1.05, 1.3, 2.82); monstruo.add(pupila);
+  const aleta = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.9, 12), matMon);
+  aleta.position.set(lado * 2.75, -0.5, 0.2); aleta.rotation.z = lado * 1.25; monstruo.add(aleta);
+  const cuerno = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 10), matOro);
+  cuerno.position.set(lado * 0.85, 2.35, 0.4); cuerno.rotation.z = -lado * 0.35; monstruo.add(cuerno);
+}
+const mandibula = new THREE.Group(); mandibula.position.set(0, -0.55, 1.35); monstruo.add(mandibula);
+const boca = new THREE.Mesh(new THREE.SphereGeometry(1.35, 24, 16), new THREE.MeshStandardMaterial({ color: 0x7a2440, roughness: 0.8 }));
+boca.scale.set(1.15, 0.55, 0.9); boca.position.set(0, 0.25, 1.15); mandibula.add(boca);
+for (let i = -3; i <= 3; i++) {
+  const diente = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  diente.position.set(i * 0.38, 0.75, 2.15); diente.rotation.x = Math.PI; mandibula.add(diente);
+}
+monstruo.visible = false;
+scene.add(monstruo);
+
+/* ---------- Sonidos WebAudio, sin archivos ---------- */
+let audioCtx = null, silenciado = false, ultimoSonido = {};
+const btnSonido = document.createElement('button');
+btnSonido.textContent = '🔊 Sonido';
+btnSonido.setAttribute('aria-label', 'Activar o silenciar sonido');
+btnSonido.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:50;background:#04121f;color:#f2b63c;border:1px solid #f2b63c;padding:.55rem .9rem;border-radius:999px;font:600 .85rem system-ui;cursor:pointer';
+document.body.appendChild(btnSonido);
+function iniciarAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+btnSonido.addEventListener('click', () => { iniciarAudio(); silenciado = !silenciado; btnSonido.textContent = silenciado ? '🔇 Silencio' : '🔊 Sonido'; });
+addEventListener('pointerdown', iniciarAudio, { once: true });
+function tono(f0, f1, dur, tipo, vol) {
+  if (!audioCtx || silenciado) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain(), ahora = audioCtx.currentTime;
+  o.type = tipo; o.frequency.setValueAtTime(f0, ahora);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), ahora + dur);
+  g.gain.setValueAtTime(vol, ahora); g.gain.exponentialRampToValueAtTime(0.001, ahora + dur);
+  o.connect(g).connect(audioCtx.destination); o.start(); o.stop(ahora + dur);
+}
+function ruido(dur, vol, filtro) {
+  if (!audioCtx || silenciado) return;
+  const n = audioCtx.sampleRate * dur, buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filtro;
+  const g = audioCtx.createGain(); g.gain.value = vol;
+  src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+}
+function sonar(nombre, fn) {
+  const ahora = performance.now();
+  if (ultimoSonido[nombre] && ahora - ultimoSonido[nombre] < 2500) return;
+  ultimoSonido[nombre] = ahora; fn();
+}
+let faseAnterior = 0;
 
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mezcla = (a, b, t) => a + (b - a) * t;
@@ -361,11 +427,11 @@ function animar() {
       const a = clavado;
       nadador.position.set(
         mezcla(4.9, ENTRADA.x, a),
-        mezcla(2.95, -0.4, a) + Math.sin(a * Math.PI) * 1.5,
+        mezcla(2.42, -0.35, a) + Math.sin(a * Math.PI) * 1.15,
         mezcla(3, ENTRADA.z, a)
       );
       // De pie → cabeza al frente y hacia abajo al entrar
-      nadadorCuerpo.rotation.set(-a * Math.PI * 0.62, 0, Math.sin(t * 1.4) * 0.02 * (1 - a));
+      nadadorCuerpo.rotation.set(Math.sin(a*Math.PI*0.5) * Math.PI * 0.58, Math.PI, 0);
     } else {
       // Nadando junto a la cámara, avanzando por el carril
       const brazada = t * 2.6;
@@ -375,12 +441,38 @@ function animar() {
         z - 9.5
       );
       nadadorCuerpo.rotation.set(
-        -Math.PI / 2 + Math.sin(brazada) * 0.09,
-        0,
-        Math.sin(brazada) * 0.38 // balanceo de crol
+        Math.PI / 2 + Math.sin(brazada) * 0.07,
+        Math.PI,
+        Math.sin(brazada) * 0.3 // balanceo de crol
       );
     }
   }
+
+
+  /* Final: el monstruo se lo come de un bocado caricaturesco */
+  const final = suave(0.90, 1.0, p);
+  monstruo.visible = p > 0.86;
+  if (monstruo.visible) {
+    const zFinal = 12 - 0.985 * (LARGO - 24);
+    monstruo.position.set(2.0, -0.4 + Math.sin(t * 1.6) * 0.18, zFinal - 13);
+    monstruo.rotation.y = Math.sin(t * 0.8) * 0.08;
+    mandibula.rotation.x = Math.sin(final * Math.PI) * 0.85; // abre y cierra
+    if (final > 0.55 && nadadorListo) {
+      const come = suave(0.55, 0.92, final);
+      nadador.position.lerp(new THREE.Vector3(2.0, -0.35, zFinal - 10.2), come);
+      nadador.scale.setScalar(Math.max(0.001, 1 - come));
+      nadadorCuerpo.rotation.z += come * 2.5;
+    } else nadador.scale.setScalar(1);
+  } else nadador.scale.setScalar(1);
+
+  /* Sonidos por fase, solo si ya hubo toque/click */
+  if (audioCtx && !silenciado) {
+    if (faseAnterior < 0.05 && p >= 0.05) sonar('grito', () => tono(900, 350, 0.9, 'sawtooth', 0.06));
+    if (faseAnterior < 0.125 && p >= 0.125) sonar('splash', () => ruido(0.7, 0.25, 900));
+    if (p > 0.2 && p < 0.88 && Math.random() < 0.012) sonar('burbuja', () => tono(500 + Math.random() * 500, 900, 0.18, 'sine', 0.035));
+    if (faseAnterior < 0.965 && p >= 0.965) sonar('bocado', () => { ruido(0.25, 0.3, 500); tono(180, 60, 0.35, 'square', 0.08); });
+  }
+  faseAnterior = p;
 
   /* Splash al entrar: edad atada al scroll */
   const edadSplash = (p - 0.125) / 0.085;
