@@ -72,6 +72,7 @@
     <p class="folio">{{0_folio}}</p>
     <h1 class="titular">{{0_titulo1}}<br>{{0_titulo2}}<br><em>{{0_titulo3}}</em></h1>
     <p class="entrada">{{0_texto}}</p>
+    <a class="consulta enlace-salida" href="#proxima-salida">Ver próxima salida ↓</a>
     <p class="baja">{{0_baja}}</p>
   </section>
 
@@ -134,6 +135,20 @@
       <li>{{6_lugar4}}</li>
       <li>{{6_lugar5}}</li>
     </ul>
+  </section>
+
+  <section id="proxima-salida" data-cap="9" class="salida">
+    <div class="destino">
+      <p class="folio">Próxima salida</p>
+      <h2>{{9_destino}}</h2>
+      <p class="alojamiento"><svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 32 27H2L21 2M10 27l7-12 7 12M17 15v12"/></svg>Hospedaje en {{9_hotel}}</p>
+    </div>
+    <div class="datos">
+      <dl><div><dt>Fecha</dt><dd>{{9_fecha}}</dd></div><div><dt>Precio</dt><dd>{{9_precio}}</dd></div></dl>
+      <h3>Actividades</h3>
+      <p>{{9_plan}}</p>
+      <a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Preguntar al coach ↗</a>
+    </div>
   </section>
 
   <section class="capitulo viajes" id="experiencias" data-cap="8">

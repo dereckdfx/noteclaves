@@ -514,5 +514,35 @@
     "Actividad 2 · Salidas familiares y descanso",
     "Alternar paseos con tiempo de descanso",
     105
+  ],
+  "9_destino": [
+    "Próxima salida",
+    "Destino",
+    "Las Estacas",
+    100
+  ],
+  "9_hotel": [
+    "Próxima salida",
+    "Hospedaje",
+    "Glamping",
+    100
+  ],
+  "9_fecha": [
+    "Próxima salida",
+    "Fecha",
+    "Por confirmar",
+    100
+  ],
+  "9_precio": [
+    "Próxima salida",
+    "Precio",
+    "Por confirmar",
+    100
+  ],
+  "9_plan": [
+    "Próxima salida",
+    "Actividades",
+    "El itinerario de esta salida está por confirmar. Consulta con el coach qué actividades y servicios incluye el hospedaje.",
+    400
   ]
 }

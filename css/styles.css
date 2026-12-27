@@ -188,3 +188,16 @@ img,svg,canvas{max-width:100%}
 .coleccion li+li{margin-top:.45rem}
 .coleccion li::marker{color:var(--azul)}
 .coleccion article{overflow-wrap:anywhere}
+
+/* Próxima salida */
+.enlace-salida{background:var(--oro);color:var(--fondo);padding:.85rem 1.15rem;text-decoration:none;text-shadow:none}
+.salida{scroll-margin-top:6rem;display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;margin:4rem auto;width:min(86%,1260px);padding:clamp(1.4rem,5vw,5rem);background:linear-gradient(115deg,#103e50,#04121f 75%);border-top:3px solid var(--oro);overflow-wrap:anywhere}
+.salida h2{font:900 clamp(2.5rem,6vw,6rem)/.95 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.alojamiento{display:flex;align-items:center;gap:.8rem;margin-top:1.6rem;color:var(--oro);font-weight:700;font-size:1.15rem}
+.alojamiento svg{flex:none}
+.datos dl{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding-bottom:1.5rem;border-bottom:1px solid var(--linea)}
+.datos dt,.datos h3{font-size:.78rem;color:#68ddff;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.5rem}
+.datos h3{margin-top:1.5rem}
+.datos p{line-height:1.6}
+.datos a{display:inline-block;margin-top:1.5rem;padding:.9rem 1rem;background:var(--oro);color:var(--fondo);font-weight:700;text-decoration:none}
+@media(max-width:800px){.salida{grid-template-columns:1fr;width:88%}.datos dl{font-size:.95rem}}
