@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" href="assets/models/nadador.glb" as="fetch" crossorigin fetchpriority="high">
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin>
 <title>No Te Claves | Clínica de Natación</title>
 <meta name="description" content="No Te Claves es una clínica de natación en el Estado de México con más de 10 años de experiencia. Programas en alberca, aguas abiertas, niños y preparación competitiva. Vive la Aventura.">
 <meta name="robots" content="index, follow">
@@ -32,7 +34,20 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<canvas id="escena"></canvas>
+<div id="intro" role="status" hidden>
+  <strong class="marca">NO TE <span>CLAVES</span></strong>
+  <small>Clínica de natación</small>
+  <progress aria-label="Cargando escena" max="1"></progress>
+</div>
+<script>
+  // La página sigue disponible aunque WebGL o la red fallen.
+  const intro = document.getElementById('intro');
+  intro.hidden = false;
+  function mostrarPagina() { intro.classList.add('lista'); }
+  setTimeout(mostrarPagina, 8000);
+  addEventListener('keydown', mostrarPagina, { once: true });
+</script>
+<canvas id="escena" aria-hidden="true"></canvas>
 <div class="grano" aria-hidden="true"></div>
 
 <header class="barra">
@@ -54,7 +69,7 @@
   <!-- 01 APERTURA -->
   <section class="capitulo cap-apertura" data-cap="0">
     <p class="folio">01 — Clínica de natación · Estado de México</p>
-    <h1 class="titular">VIVE<br>LA<br><em>AVENTURA</em><span class="grito" id="grito" aria-hidden="true">¡AAAAAAAH!</span></h1>
+    <h1 class="titular">VIVE<br>LA<br><em>AVENTURA</em></h1>
     <p class="entrada">Más de 10 años formando nadadores. No es una clase: es una clínica, una ruta y una forma de entrar al agua sin miedo.</p>
     <p class="baja">Baja. El carril es tuyo ↓</p>
   </section>

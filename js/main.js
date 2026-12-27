@@ -187,74 +187,77 @@ const MODELOS = [
   { archivo: 'assets/models/boya.glb', pos: [5.8, 0.2, -92], escala: 1, giro: 0.3 },
   { archivo: 'assets/models/medalla.glb', pos: [-5.6, 1.4, -138], escala: 1, giro: -0.4 }
 ];
-for (const m of MODELOS) {
-  loader.load(m.archivo, (gltf) => {
-    const obj = gltf.scene;
-    // Normaliza: centra y escala a ~4 unidades de alto, sea cual sea el GLB
-    const caja = new THREE.Box3().setFromObject(obj);
-    const tam = caja.getSize(new THREE.Vector3());
-    const centro = caja.getCenter(new THREE.Vector3());
-    const s = 4 / Math.max(tam.x, tam.y, tam.z);
-    obj.scale.setScalar(s * m.escala);
-    obj.position.set(
-      m.pos[0] - centro.x * s,
-      m.pos[1] - centro.y * s,
-      m.pos[2] - centro.z * s
-    );
-    obj.rotation.y = m.giro;
-    obj.userData.baseY = obj.position.y;
-    obj.userData.fase = Math.random() * Math.PI * 2;
-    grupo.add(obj);
-    flotantes.push(obj);
-    console.info('[NTC] Modelo cargado:', m.archivo);
-  }, undefined, () => {
-    console.info('[NTC] Aún sin modelo (ok):', m.archivo);
-  });
+function cargarAccesorios() {
+  for (const m of MODELOS) {
+    loader.load(m.archivo, (gltf) => {
+      const obj = gltf.scene;
+      // Normaliza: centra y escala a ~4 unidades de alto, sea cual sea el GLB
+      const caja = new THREE.Box3().setFromObject(obj);
+      const tam = caja.getSize(new THREE.Vector3());
+      const centro = caja.getCenter(new THREE.Vector3());
+      const s = 4 / Math.max(tam.x, tam.y, tam.z);
+      obj.scale.setScalar(s * m.escala);
+      obj.position.set(
+        m.pos[0] - centro.x * s,
+        m.pos[1] - centro.y * s,
+        m.pos[2] - centro.z * s
+      );
+      obj.rotation.y = m.giro;
+      obj.userData.baseY = obj.position.y;
+      obj.userData.fase = Math.random() * Math.PI * 2;
+      grupo.add(obj);
+      flotantes.push(obj);
+      console.info('[NTC] Modelo cargado:', m.archivo);
+    }, undefined, () => {
+      console.info('[NTC] Aún sin modelo (ok):', m.archivo);
+    });
+  }
 }
 
-
-/* ---------- EL NADADOR: espera fuera, se clava y nada con el scroll ----------
-   El GLB de Hunyuan viene en pose de clavado en diagonal (el eje del cuerpo
-   va de x=-0.20 abajo a x=+0.25 arriba, mirando hacia +Z) y con material
-   metálico, por eso se veía raro. Se corrige con grupos anidados, cada uno
-   con un solo giro, para que no se crucen los ejes:
-   rumbo (yaw, mira al carril -Z) > cuerpo (pitch, clavado/nado)
-   > balanceo (roll de crol) > alineación (endereza la diagonal del GLB). */
-const nadador = new THREE.Group();        // posición en el mundo
-const nadadorRumbo = new THREE.Group();   // yaw: frente +Z del modelo -> -Z
-const nadadorCuerpo = new THREE.Group();  // pitch: de pie -> clavado -> horizontal
-const nadadorBalanceo = new THREE.Group();// roll alrededor del eje del cuerpo
-const nadadorAlineacion = new THREE.Group();
-nadadorAlineacion.rotation.z = 0.39; // endereza la diagonal del GLB (~22°)
-nadador.add(nadadorRumbo);
-nadadorRumbo.add(nadadorCuerpo);
-nadadorCuerpo.add(nadadorBalanceo);
-nadadorBalanceo.add(nadadorAlineacion);
-nadadorRumbo.rotation.y = Math.PI;
-nadador.position.set(4.9, 2.32, 3); // de pie sobre el banco (tope y=1.44)
+/* El GLB es una sola malla sin esqueleto. Su eje longitudinal apunta
+   de las manos a los pies y la cara mira hacia +X. */
+const nadador = new THREE.Group();
+const cuerpo = new THREE.Group();
+nadador.add(cuerpo);
 scene.add(nadador);
-let nadadorListo = false;
-loader.load('assets/models/nadador.glb', (gltf) => {
-  const obj = gltf.scene;
-  obj.traverse((nodo) => {
-    if (nodo.isMesh && nodo.material) {
-      nodo.material.metalness = 0;    // venía metálico: se veía oscuro/raro
-      nodo.material.roughness = 0.6;
-    }
+const relleno = new THREE.PointLight(0xe0f5ff, 14, 6);
+scene.add(relleno);
+const fase = { value: 0 }, impulso = { value: 0 };
+let primerCuadro = false;
+const avance = document.querySelector('#intro progress');
+loader.load('assets/models/nadador.glb', ({ scene: modelo }) => {
+  modelo.traverse(nodo => {
+    if (!nodo.isMesh) return;
+    const geo = nodo.geometry;
+    geo.rotateZ(Math.PI + 0.481);
+    geo.rotateY(Math.PI / 2);
+    geo.center();
+    const escala = 2.2 / (geo.boundingBox.max.y - geo.boundingBox.min.y);
+    geo.scale(escala, escala, escala);
+    nodo.material.metalness = 0;
+    nodo.material.roughness = 0.6;
+    // Onda de cadera a tobillos. Ajustar la normal mantiene el reflejo en la piel.
+    nodo.material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, { fase, impulso });
+      shader.vertexShader = 'uniform float fase, impulso;\n' + shader.vertexShader
+        .replace('#include <beginnormal_vertex>', `
+          #include <beginnormal_vertex>
+          float d = max(0.0, 0.12 - position.y);
+          float ang = fase - 3.2 * d;
+          float pendiente = impulso * d * (3.2 * d * cos(ang) - 2.0 * sin(ang));
+          objectNormal.y -= pendiente * objectNormal.z;
+        `)
+        .replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          transformed.z += impulso * d * d * sin(ang);
+        `);
+    };
   });
-  nadadorBalanceo.remove(nadadorAlineacion); // medir sin la posición del banco
-  nadadorAlineacion.add(obj);
-  nadadorAlineacion.updateMatrixWorld(true);
-  const caja = new THREE.Box3().setFromObject(nadadorAlineacion);
-  const tam = caja.getSize(new THREE.Vector3());
-  const centro = caja.getCenter(new THREE.Vector3());
-  const esc = 1.75 / tam.y; // ~1.75 unidades de alto ya enderezado
-  nadadorAlineacion.scale.setScalar(esc);
-  nadadorAlineacion.position.set(-centro.x * esc, -centro.y * esc, -centro.z * esc);
-  nadadorBalanceo.add(nadadorAlineacion);
-  nadadorListo = true;
-  console.info('[NTC] Nadador cargado');
-}, undefined, () => console.info('[NTC] Sin nadador.glb (ok)'));
+  cuerpo.add(modelo);
+  primerCuadro = true;
+}, evento => {
+  if (evento.total) avance.value = evento.loaded / evento.total;
+}, mostrarPagina);
 
 /* Splash: partículas deterministas atadas al scroll + anillos en la superficie */
 const ENTRADA = new THREE.Vector3(0.9, 0, -7); // punto donde entra al agua
@@ -301,6 +304,17 @@ const matEstela = new THREE.PointsMaterial({
 const estela = new THREE.Points(geoEstela, matEstela);
 estela.frustumCulled = false;
 scene.add(estela);
+
+// Bordes suaves para que las partículas cercanas no tapen el fondo con cuadrados.
+for (const material of [matEstela, matSplash, burbujas.material]) {
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      float radio = length(gl_PointCoord - 0.5);
+      diffuseColor.a *= (1.0 - smoothstep(0.39, 0.5, radio)) * (0.3 + 0.7 * smoothstep(0.25, 0.4, radio));
+    `);
+  };
+}
 
 
 /* ---------- Sonidos WebAudio, sin archivos ---------- */
@@ -353,35 +367,43 @@ addEventListener('scroll', medirScroll, { passive: true });
 medirScroll();
 
 const barra = document.getElementById('progresoBarra');
-const grito = document.getElementById('grito');
+
 const metros = document.getElementById('metros');
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const derechas = [...document.querySelectorAll('.cap-derecha')];
+let tramos = [];
 function redimensionar() {
+  medirScroll();
+  tramos = derechas.map(seccion => [seccion.offsetTop, seccion.offsetTop + seccion.offsetHeight]);
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', redimensionar);
+new ResizeObserver(redimensionar).observe(document.querySelector('main'));
 redimensionar();
 
 const reloj = new THREE.Clock();
 function animar() {
   requestAnimationFrame(animar);
-  if (document.hidden) return;
-  const t = reloj.getElapsedTime();
+  if (document.hidden || (!primerCuadro && !intro.classList.contains('lista'))) return;
+  const dt = Math.min(reloj.getDelta(), 0.1);
+  const t = reducido ? 0 : reloj.elapsedTime;
 
-  progresoSuave += (progreso - progresoSuave) * (reducido ? 1 : 0.055);
+  progresoSuave += (progreso - progresoSuave) * (reducido ? 1 : 1 - Math.exp(-4 * dt));
   const p = progresoSuave;
-  const pCamara = Math.min(p, 0.88); // al final la cámara se queda, ya no sigue
-  const z = 12 - pCamara * (LARGO - 24);
-
   /* Fases atadas al scroll:
      0.00–0.03 fuera del mar · 0.03–0.13 clavado · 0.13 splash · 0.16+ nadando */
   const clavado = suave(0.03, 0.13, p);
   const sumergido = suave(0.11, 0.19, p);
 
-  // Ambiente: atardecer arriba, azul profundo abajo
+  const salida = suave(0.88, 1, p);
+  const nado = suave(0.13, 0.19, p);
+  const recorrido = Math.max(0, p - 0.13) * (LARGO - 24);
+  const z = mezcla(3, ENTRADA.z, clavado) - recorrido;
+  const movil = innerWidth <= 760;
+
   scene.background.copy(COLOR_CIELO).lerp(COLOR_MAR, sumergido);
   scene.fog.color.copy(scene.background);
   scene.fog.density = mezcla(0.012, 0.028, sumergido);
@@ -399,53 +421,39 @@ function animar() {
   }
   posMar.needsUpdate = true;
 
-  // Cámara: arranca arriba mirando el mar y el banco, desciende siguiendo
-  // al nadador en el clavado y queda a su nivel ya nadando
-  const descenso = suave(0.02, 0.18, p);
-  const sigue = suave(0.02, 0.07, p) * (1 - suave(0.16, 0.26, p));
-  const camY = mezcla(13.5, 1.15, descenso) + Math.sin(t * 0.8) * mezcla(0.05, 0.22, sumergido);
-  camera.position.set(
-    mezcla(-2.4, Math.sin(p * Math.PI * 6) * 1.7, descenso),
-    camY,
-    z + mezcla(8, 0, descenso)
+  // Arco con impulso inicial, entrada manos primero y extensión bajo el agua.
+  const a = clavado;
+  fase.value = t * 4.8;
+  impulso.value = reducido ? 0 : 0.115 * nado;
+  nadador.position.set(
+    mezcla(4.9, ENTRADA.x, a),
+    2.54 + 2.1 * a - 4.84 * a * a - 0.85 * nado,
+    z
   );
-  camera.lookAt(
-    mezcla(mezcla(1.6, Math.sin(p * Math.PI * 6 + 0.6) * 1.7, sumergido), nadador.position.x, sigue),
-    mezcla(mezcla(-0.6, 0.55, sumergido), nadador.position.y, sigue),
-    mezcla(z - 16, nadador.position.z, sigue)
-  );
-  camera.rotation.z += Math.sin(t * 0.5) * 0.012 * sumergido;
+  nadador.rotation.y = Math.PI + Math.atan2(4, 10) * (1 - nado);
+  cuerpo.rotation.x = 2.04 * a - 0.47 * nado + Math.sin(fase.value) * impulso.value * 0.24;
 
-  /* Nadador */
-  if (nadadorListo) {
-    if (p < 0.13) {
-      // Arco del clavado: del banco a la entrada al agua, sin giros extraños
-      const a = clavado;
-      nadador.position.set(
-        mezcla(4.9, ENTRADA.x, a),
-        mezcla(2.32, -0.2, a) + Math.sin(a * Math.PI) * 0.75,
-        mezcla(3, ENTRADA.z, a)
-      );
-      nadadorCuerpo.rotation.x = a * a * 1.15; // cabeza al frente, ~66° al entrar
-      nadadorBalanceo.rotation.y = 0;
-    } else {
-      // Nadando: entra suave a su carril junto a la cámara (sin saltos) y
-      // al final se va hacia adelante alejándose; la cámara se queda.
-      const brazada = t * 2.6;
-      const entra = suave(0.13, 0.3, p);
-      const alejamiento = Math.pow(suave(0.88, 1, p), 1.35) * 38;
-      nadador.position.set(
-        mezcla(mezcla(ENTRADA.x, 2.0, entra), 0.4, suave(0.88, 1, p))
-          + Math.sin(brazada * 0.5) * 0.2 * entra,
-        mezcla(-0.2, -0.55, entra) + Math.sin(brazada) * 0.14 * entra,
-        mezcla(ENTRADA.z, z - 9.5, entra) - alejamiento
-      );
-      nadadorCuerpo.rotation.x = mezcla(1.15, Math.PI / 2, entra)
-        + Math.sin(brazada) * 0.05 * entra;
-      nadadorBalanceo.rotation.y = Math.sin(brazada) * 0.28 * entra; // crol
+  // Mantener la cámara detrás del nadador incluso al invertir el scroll.
+  const distancia = mezcla(movil ? 8.4 : 6.6, movil ? 5.6 : 3.5, sumergido);
+  const lateral = mezcla(-3.6, movil ? -2.3 : -3.3, sumergido);
+  const retroceso = salida * 19;
+  camera.position.set(nadador.position.x + lateral,
+    mezcla(4.2, -0.65, sumergido), z + distancia + retroceso);
+  camera.lookAt(nadador.position);
+  relleno.position.set(nadador.position.x - 1.8, nadador.position.y + 1.2, z + 0.9);
+  // Desplazar el encuadre sin girar el personaje.
+  const centro = p * (document.documentElement.scrollHeight - innerHeight) + innerHeight / 2;
+  const radio = innerHeight * 0.24;
+  let margen = movil ? mezcla(0.19, 0.12, sumergido) : 0.27;
+  if (!movil) {
+    for (const [inicio, fin] of tramos) {
+      margen -= 0.54 * suave(inicio - radio, inicio + radio, centro)
+        * (1 - suave(fin - radio, fin + radio, centro));
     }
-    nadador.scale.setScalar(1);
   }
+  camera.setViewOffset(innerWidth, innerHeight, -innerWidth * margen * (1 - salida),
+    innerHeight * (movil ? mezcla(-0.04, 0.24, sumergido) : 0.04),
+    innerWidth, innerHeight);
 
   /* Sonidos por fase, solo si ya hubo toque/click */
   if (audioCtx && !silenciado) {
@@ -480,7 +488,7 @@ function animar() {
 
   /* Estela de burbujas tras el nadador */
   matEstela.opacity = 0.8 * suave(0.16, 0.22, p);
-  if (matEstela.opacity > 0.01 && nadadorListo) {
+  if (matEstela.opacity > 0.01 && cuerpo.children.length) {
     for (let i = 0; i < N_ESTELA; i++) {
       const ciclo = (t * 0.55 + semillaEstela[i]) % 1;
       posEstela[i * 3] = nadador.position.x + Math.sin(semillaEstela[i] * 40 + t * 3) * 0.45;
@@ -500,14 +508,14 @@ function animar() {
     f.rotation.y += 0.0025;
   }
 
-  if (grito) {
-    const g = suave(0.045, 0.09, p) * (1 - suave(0.145, 0.2, p));
-    grito.style.opacity = g.toFixed(3);
-    grito.style.transform = `rotate(-7deg) translateY(${(0.2 - g * 0.35).toFixed(3)}em) scale(${(0.7 + g * 0.45).toFixed(3)})`;
-  }
   if (barra) barra.style.height = (progresoSuave * 100).toFixed(1) + '%';
   if (metros) metros.textContent = Math.round(progresoSuave * 400);
 
   renderer.render(scene, camera);
+  if (primerCuadro) {
+    primerCuadro = false;
+    mostrarPagina();
+    cargarAccesorios();
+  }
 }
 animar();
