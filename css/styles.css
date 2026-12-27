@@ -130,3 +130,11 @@ img,svg,canvas{max-width:100%}
   .capitulo{padding-left:1.9rem;padding-right:1rem}
   .barra-ig{display:none}
 }
+
+/* Apertura fuera del mar: texto en el cielo, superficie abajo */
+.cap-apertura{min-height:150svh;justify-content:flex-start;padding-top:18vh}
+.cap-apertura .titular,.cap-apertura .entrada,.cap-apertura .folio,.cap-apertura .baja{
+  text-shadow:0 2px 24px rgba(20,8,30,.65),0 1px 4px rgba(20,8,30,.8)}
+.cap-apertura .folio{color:#ffd9a0}
+.cap-apertura .baja{color:#ffd9a0}
+@media(max-width:760px){.cap-apertura{min-height:145svh;padding-top:15vh}}

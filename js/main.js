@@ -11,8 +11,9 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPre
 renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.5 : 2));
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04121f);
-scene.fog = new THREE.FogExp2(0x04121f, 0.028);
+scene.background = new THREE.Color(0x3a2140);
+scene.fog = new THREE.FogExp2(0x3a2140, 0.012);
+const COLOR_CIELO = new THREE.Color(0x3a2140), COLOR_MAR = new THREE.Color(0x04121f);
 
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 220);
 
@@ -25,6 +26,68 @@ const luzOro = new THREE.PointLight(0xf2b63c, 60, 60);
 scene.add(luzOro);
 const luzAzul = new THREE.PointLight(0x19b8e6, 50, 60);
 scene.add(luzAzul);
+
+
+/* ---------- Fuera del mar: cielo de atardecer, sol y superficie ---------- */
+const cielo = new THREE.Mesh(
+  new THREE.SphereGeometry(180, esMovil ? 16 : 32, esMovil ? 12 : 20),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, transparent: true,
+    uniforms: { uSumergido: { value: 0 } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vP; uniform float uSumergido;
+      void main(){
+        float h = clamp(normalize(vP).y * 1.6 + 0.25, 0.0, 1.0);
+        vec3 horizonte = vec3(1.0, 0.55, 0.25);
+        vec3 medio = vec3(0.85, 0.35, 0.45);
+        vec3 alto = vec3(0.16, 0.13, 0.38);
+        vec3 col = mix(horizonte, medio, smoothstep(0.0, 0.45, h));
+        col = mix(col, alto, smoothstep(0.4, 1.0, h));
+        gl_FragColor = vec4(col, 1.0 - uSumergido);
+      }`
+  })
+);
+scene.add(cielo);
+
+const sol = new THREE.Mesh(
+  new THREE.CircleGeometry(7, esMovil ? 24 : 48),
+  new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, fog: false })
+);
+sol.position.set(-14, 7, -120);
+scene.add(sol);
+const haloSol = new THREE.Mesh(
+  new THREE.CircleGeometry(15, esMovil ? 24 : 48),
+  new THREE.MeshBasicMaterial({ color: 0xff8c42, transparent: true, opacity: 0.28, fog: false, depthWrite: false })
+);
+haloSol.position.copy(sol.position); haloSol.position.z -= 1;
+scene.add(haloSol);
+
+/* Superficie del mar: plano con olas, se desvanece al sumergirse */
+const SEG_MAR = esMovil ? 36 : 72;
+const geoMar = new THREE.PlaneGeometry(160, 190, SEG_MAR, SEG_MAR);
+const matMar = new THREE.MeshStandardMaterial({
+  color: 0x0e6ea8, roughness: 0.25, metalness: 0.1,
+  transparent: true, opacity: 0.88, side: THREE.DoubleSide
+});
+const mar = new THREE.Mesh(geoMar, matMar);
+mar.rotation.x = -Math.PI / 2;
+mar.position.set(0, 0, -55);
+scene.add(mar);
+const posMar = geoMar.attributes.position;
+
+/* Banco de salida donde espera el nadador, fuera del agua */
+const banco = new THREE.Mesh(
+  new THREE.BoxGeometry(1.6, 1.5, 1.6),
+  new THREE.MeshStandardMaterial({ color: 0x123a55, roughness: 0.6 })
+);
+banco.position.set(2.7, 0.55, 3);
+scene.add(banco);
+const bancoTop = new THREE.Mesh(
+  new THREE.BoxGeometry(1.8, 0.16, 1.8),
+  new THREE.MeshStandardMaterial({ color: 0xf2b63c, roughness: 0.4 })
+);
+bancoTop.position.set(2.7, 1.36, 3);
+scene.add(bancoTop);
 
 /* ---------- El carril: dos cuerdas de boyas que se pierden en la niebla ---------- */
 const LARGO = 190;
@@ -115,7 +178,6 @@ for (let i = 0; i < (esMovil ? 8 : 22); i++) {
 const loader = new GLTFLoader();
 const flotantes = [];
 const MODELOS = [
-  { archivo: 'assets/models/nadador.glb', pos: [5.6, 0.6, -14], escala: 1, giro: -0.5 },
   { archivo: 'assets/models/goggles.glb', pos: [-5.8, 1.2, -52], escala: 1, giro: 0.6 },
   { archivo: 'assets/models/boya.glb', pos: [5.8, 0.2, -92], escala: 1, giro: 0.3 },
   { archivo: 'assets/models/medalla.glb', pos: [-5.6, 1.4, -138], escala: 1, giro: -0.4 }
@@ -145,6 +207,75 @@ for (const m of MODELOS) {
   });
 }
 
+
+/* ---------- EL NADADOR: espera fuera, se clava y nada con el scroll ---------- */
+const nadador = new THREE.Group();      // posición en el mundo
+const nadadorCuerpo = new THREE.Group(); // rotación del cuerpo (clavado / nado)
+nadador.add(nadadorCuerpo);
+scene.add(nadador);
+let nadadorListo = false;
+loader.load('assets/models/nadador.glb', (gltf) => {
+  const obj = gltf.scene;
+  const caja = new THREE.Box3().setFromObject(obj);
+  const tam = caja.getSize(new THREE.Vector3());
+  const centro = caja.getCenter(new THREE.Vector3());
+  const esc = 3.1 / Math.max(tam.x, tam.y, tam.z); // ~3.1 unidades de alto
+  obj.scale.setScalar(esc);
+  obj.position.set(-centro.x * esc, -centro.y * esc, -centro.z * esc);
+  nadadorCuerpo.add(obj);
+  nadadorListo = true;
+  console.info('[NTC] Nadador cargado');
+}, undefined, () => console.info('[NTC] Sin nadador.glb (ok)'));
+
+/* Splash: partículas deterministas atadas al scroll + anillos en la superficie */
+const ENTRADA = new THREE.Vector3(0.9, 0, -7); // punto donde entra al agua
+const N_SPLASH = esMovil ? 130 : 260;
+const velSplash = new Float32Array(N_SPLASH * 3);
+const posSplash = new Float32Array(N_SPLASH * 3);
+for (let i = 0; i < N_SPLASH; i++) {
+  const ang = Math.random() * Math.PI * 2, r = Math.random() * 1.5;
+  velSplash[i * 3] = Math.cos(ang) * r;
+  velSplash[i * 3 + 1] = 2.2 + Math.random() * 3.4;
+  velSplash[i * 3 + 2] = Math.sin(ang) * r - 0.8;
+}
+const geoSplash = new THREE.BufferGeometry();
+geoSplash.setAttribute('position', new THREE.BufferAttribute(posSplash, 3));
+const matSplash = new THREE.PointsMaterial({
+  color: 0xeaf6ff, size: 0.16, transparent: true, opacity: 0, depthWrite: false
+});
+const splash = new THREE.Points(geoSplash, matSplash);
+splash.frustumCulled = false;
+scene.add(splash);
+
+const anillosSplash = [];
+for (let i = 0; i < 3; i++) {
+  const a = new THREE.Mesh(
+    new THREE.RingGeometry(0.92, 1, esMovil ? 32 : 56),
+    new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  a.rotation.x = -Math.PI / 2;
+  a.position.set(ENTRADA.x, 0.06 + i * 0.02, ENTRADA.z);
+  scene.add(a);
+  anillosSplash.push(a);
+}
+
+/* Estela de burbujas que sigue al nadador bajo el agua */
+const N_ESTELA = esMovil ? 90 : 180;
+const posEstela = new Float32Array(N_ESTELA * 3);
+const semillaEstela = new Float32Array(N_ESTELA);
+for (let i = 0; i < N_ESTELA; i++) semillaEstela[i] = Math.random();
+const geoEstela = new THREE.BufferGeometry();
+geoEstela.setAttribute('position', new THREE.BufferAttribute(posEstela, 3));
+const matEstela = new THREE.PointsMaterial({
+  color: 0xbfeaff, size: 0.11, transparent: true, opacity: 0, depthWrite: false
+});
+const estela = new THREE.Points(geoEstela, matEstela);
+estela.frustumCulled = false;
+scene.add(estela);
+
+const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mezcla = (a, b, t) => a + (b - a) * t;
+
 /* ---------- Scroll → cámara ---------- */
 let progreso = 0, progresoSuave = 0;
 function medirScroll() {
@@ -173,20 +304,108 @@ function animar() {
   const t = reloj.getElapsedTime();
 
   progresoSuave += (progreso - progresoSuave) * (reducido ? 1 : 0.055);
-  const z = 10 - progresoSuave * (LARGO - 26);
+  const p = progresoSuave;
+  const z = 12 - p * (LARGO - 24);
 
-  // Cámara nadando: avanza, se balancea lado a lado y respira
+  /* Fases atadas al scroll:
+     0.00–0.03 fuera del mar · 0.03–0.13 clavado · 0.13 splash · 0.16+ nadando */
+  const clavado = suave(0.03, 0.13, p);
+  const sumergido = suave(0.11, 0.19, p);
+
+  // Ambiente: atardecer arriba, azul profundo abajo
+  scene.background.copy(COLOR_CIELO).lerp(COLOR_MAR, sumergido);
+  scene.fog.color.copy(scene.background);
+  scene.fog.density = mezcla(0.012, 0.028, sumergido);
+  cielo.material.uniforms.uSumergido.value = sumergido;
+  cielo.position.z = z - 40;
+  sol.material.opacity = 1 - sumergido;
+  haloSol.material.opacity = 0.28 * (1 - sumergido);
+  matMar.opacity = mezcla(0.88, 0.14, sumergido);
+  banco.visible = bancoTop.visible = p < 0.25;
+
+  // Olas de la superficie
+  for (let i = 0; i < posMar.count; i++) {
+    const x = posMar.getX(i), y = posMar.getY(i);
+    posMar.setZ(i, Math.sin(x * 0.35 + t * 1.3) * 0.14 + Math.cos(y * 0.3 + t * 0.9) * 0.14);
+  }
+  posMar.needsUpdate = true;
+
+  // Cámara: empieza fuera del mar mirando el horizonte y se sumerge tras el clavado
+  const camY = mezcla(3.6, 1.15, sumergido) + Math.sin(t * 0.8) * mezcla(0.06, 0.22, sumergido);
   camera.position.set(
-    Math.sin(progresoSuave * Math.PI * 6) * 1.7,
-    1.15 + Math.sin(t * 0.8) * 0.22,
+    Math.sin(p * Math.PI * 6) * mezcla(0.4, 1.7, sumergido),
+    camY,
     z
   );
   camera.lookAt(
-    Math.sin(progresoSuave * Math.PI * 6 + 0.6) * 1.7,
-    0.55,
+    mezcla(0.6, Math.sin(p * Math.PI * 6 + 0.6) * 1.7, sumergido),
+    mezcla(1.6, 0.55, sumergido),
     z - 14
   );
-  camera.rotation.z += Math.sin(t * 0.5) * 0.012;
+  camera.rotation.z += Math.sin(t * 0.5) * 0.012 * sumergido;
+
+  /* Nadador */
+  if (nadadorListo) {
+    if (p < 0.16) {
+      // Arco del clavado: del banco (2.7, 2.9, 3) a la entrada al agua
+      const a = clavado;
+      nadador.position.set(
+        mezcla(2.7, ENTRADA.x, a),
+        mezcla(2.95, -0.4, a) + Math.sin(a * Math.PI) * 1.5,
+        mezcla(3, ENTRADA.z, a)
+      );
+      // De pie → cabeza al frente y hacia abajo al entrar
+      nadadorCuerpo.rotation.set(-a * Math.PI * 0.62, 0, Math.sin(t * 1.4) * 0.02 * (1 - a));
+    } else {
+      // Nadando junto a la cámara, avanzando por el carril
+      const brazada = t * 2.6;
+      nadador.position.set(
+        2.0 + Math.sin(brazada * 0.5) * 0.25,
+        -0.55 + Math.sin(brazada) * 0.16,
+        z - 9.5
+      );
+      nadadorCuerpo.rotation.set(
+        -Math.PI / 2 + Math.sin(brazada) * 0.09,
+        0,
+        Math.sin(brazada) * 0.38 // balanceo de crol
+      );
+    }
+  }
+
+  /* Splash al entrar: edad atada al scroll */
+  const edadSplash = (p - 0.125) / 0.085;
+  if (edadSplash > 0 && edadSplash < 1.6) {
+    const e = Math.min(edadSplash, 1);
+    for (let i = 0; i < N_SPLASH; i++) {
+      posSplash[i * 3] = ENTRADA.x + velSplash[i * 3] * e * 1.6;
+      posSplash[i * 3 + 1] = Math.max(0, velSplash[i * 3 + 1] * e * 1.5 - 4.4 * e * e);
+      posSplash[i * 3 + 2] = ENTRADA.z + velSplash[i * 3 + 2] * e * 1.6;
+    }
+    geoSplash.attributes.position.needsUpdate = true;
+    matSplash.opacity = 0.95 * (1 - suave(0.55, 1.4, edadSplash));
+  } else {
+    matSplash.opacity = 0;
+  }
+  anillosSplash.forEach((a, i) => {
+    const e = (p - 0.125 - i * 0.018) / 0.11;
+    if (e > 0 && e < 1) {
+      const esc = 0.6 + e * 4.2;
+      a.scale.set(esc, esc, 1);
+      a.material.opacity = 0.75 * (1 - e);
+    } else a.material.opacity = 0;
+  });
+
+  /* Estela de burbujas tras el nadador */
+  matEstela.opacity = 0.8 * suave(0.16, 0.22, p);
+  if (matEstela.opacity > 0.01 && nadadorListo) {
+    for (let i = 0; i < N_ESTELA; i++) {
+      const ciclo = (t * 0.55 + semillaEstela[i]) % 1;
+      posEstela[i * 3] = nadador.position.x + Math.sin(semillaEstela[i] * 40 + t * 3) * 0.45;
+      posEstela[i * 3 + 1] = nadador.position.y + ciclo * 1.7;
+      posEstela[i * 3 + 2] = nadador.position.z + 1.4 + ciclo * 5;
+    }
+    geoEstela.attributes.position.needsUpdate = true;
+  }
 
   luzOro.position.set(5, 3, z - 16);
   luzAzul.position.set(-5, 2, z - 26);
