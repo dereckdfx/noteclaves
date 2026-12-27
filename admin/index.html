@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Editor · No Te Claves</title>
+<link rel="icon" href="/assets/images/favicon.svg">
+<link rel="stylesheet" href="/admin/editor.css">
+<script type="module" src="/admin/editor.mjs"></script>
+</head>
+<body>
+<header><a href="/">NO TE <strong>CLAVES</strong></a><span>Panel del coach</span><button id="exit" hidden>Salir</button></header>
+<main>
+<p id="status" role="status">Conectando…</p>
+<form id="login" hidden>
+  <small>Acceso privado</small><h1>Iniciar sesión</h1>
+  <label>Correo electrónico<input name="email" type="email" autocomplete="username" required></label>
+  <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Entrar al panel</button>
+</form>
+<section id="workspace" hidden>
+  <div class="top"><h1>Editar página</h1><a href="/" target="_blank" rel="noopener">Ver sitio ↗</a></div>
+  <div class="layout">
+    <nav id="sections" aria-label="Secciones de la página"></nav>
+    <select id="mobile" aria-label="Sección"></select>
+    <article><small id="count"></small><h2 id="heading"></h2><div id="fields"></div></article>
+  </div>
+  <footer><span id="changes"></span><button id="undo">Descartar</button><button id="preview">Vista previa</button><button id="publish" class="primary" disabled>Publicar</button></footer>
+</section>
+</main>
+<dialog id="viewer"><div class="top"><b>Vista previa</b><button id="close">Cerrar ×</button></div><iframe title="Sitio con cambios sin publicar" sandbox="allow-scripts allow-same-origin"></iframe></dialog>
+</body></html>

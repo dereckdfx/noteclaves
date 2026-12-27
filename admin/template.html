@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" href="/assets/models/nadador.glb" as="fetch" crossorigin fetchpriority="high">
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin>
+<title>No Te Claves | Clínica de Natación</title>
+<meta name="description" content="No Te Claves es una clínica de natación en el Estado de México con más de 10 años de experiencia. Programas en alberca, aguas abiertas, niños y preparación competitiva. Vive la Aventura.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#04121f">
+<meta name="author" content="No Te Claves">
+<!-- Canonical: activar cuando el dominio noteclaves.mx apunte a este sitio
+<link rel="canonical" href="https://noteclaves.mx/"> -->
+<link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/images/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="No Te Claves">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="No Te Claves | Clínica de Natación">
+<meta property="og:description" content="Clínica de natación y aguas abiertas en el Estado de México. Más de 10 años formando nadadores. Vive la Aventura.">
+<!-- og:url: activar con el dominio: <meta property="og:url" content="https://noteclaves.mx/"> -->
+<meta property="og:image" content="assets/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="No Te Claves, clínica de natación. Vive la Aventura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="No Te Claves | Clínica de Natación">
+<meta name="twitter:description" content="Clínica de natación y aguas abiertas en el Estado de México. Más de 10 años formando nadadores. Vive la Aventura.">
+<meta name="twitter:image" content="assets/images/og.png">
+<meta name="twitter:image:alt" content="No Te Claves, clínica de natación. Vive la Aventura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,900;1,900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div id="intro" role="status" hidden>
+  <strong class="marca">NO TE <span>CLAVES</span></strong>
+  <small>Clínica de natación</small>
+  <progress aria-label="Cargando escena" max="1"></progress>
+</div>
+<script>
+  // La página sigue disponible aunque WebGL o la red fallen.
+  const intro = document.getElementById('intro');
+  intro.hidden = false;
+  function mostrarPagina() { intro.classList.add('lista'); }
+  setTimeout(mostrarPagina, 8000);
+  addEventListener('keydown', mostrarPagina, { once: true });
+</script>
+<canvas id="escena" aria-hidden="true"></canvas>
+<div class="grano" aria-hidden="true"></div>
+
+<header class="barra">
+  <a class="marca" href="#inicio">NO TE <span>CLAVES</span></a>
+  <nav>
+    <a href="#programas">Programas</a>
+    <a href="#filosofia">Filosofía</a>
+    <a href="#trayectoria">Trayectoria</a>
+    <a href="#escenarios">Escenarios</a>
+  </nav>
+  <a class="barra-ig" href="https://www.instagram.com/{{7_instagram}}" target="_blank" rel="noopener">@{{7_instagram}}</a>
+</header>
+
+<div class="progreso" aria-hidden="true"><i id="progresoBarra"></i></div>
+<div class="profundidad" aria-hidden="true"><span id="metros">0</span> M</div>
+
+<main id="inicio">
+
+  <!-- 01 APERTURA -->
+  <section class="capitulo cap-apertura" data-cap="0">
+    <p class="folio">{{0_folio}}</p>
+    <h1 class="titular">{{0_titulo1}}<br>{{0_titulo2}}<br><em>{{0_titulo3}}</em></h1>
+    <p class="entrada">{{0_texto}}</p>
+    <p class="baja">{{0_baja}}</p>
+  </section>
+
+  <!-- 02 FRASE -->
+  <section class="capitulo cap-derecha" data-cap="1">
+    <p class="folio">{{1_folio}}</p>
+    <blockquote class="frase">{{1_frase}}</blockquote>
+    <p class="cuerpo">{{1_texto}}</p>
+  </section>
+
+  <!-- 03 PROGRAMAS -->
+  <section class="capitulo cap-izquierda" id="programas" data-cap="2">
+    <p class="folio">{{2_folio}}</p>
+    <h2 class="titular2">{{2_titulo1}}<br>{{2_titulo2}}</h2>
+    <ol class="rutas">
+      <li><b>01</b><div><h3>{{2_ruta1}}</h3><p>{{2_detalle1}}</p></div></li>
+      <li><b>02</b><div><h3>{{2_ruta2}}</h3><p>{{2_detalle2}}</p></div></li>
+      <li><b>03</b><div><h3>{{2_ruta3}}</h3><p>{{2_detalle3}}</p></div></li>
+      <li><b>04</b><div><h3>{{2_ruta4}}</h3><p>{{2_detalle4}}</p></div></li>
+      <li><b>05</b><div><h3>{{2_ruta5}}</h3><p>{{2_detalle5}}</p></div></li>
+      <li><b>06</b><div><h3>{{2_ruta6}}</h3><p>{{2_detalle6}}</p></div></li>
+    </ol>
+  </section>
+
+  <!-- 04 FILOSOFÍA -->
+  <section class="capitulo cap-derecha" id="filosofia" data-cap="3">
+    <p class="folio">{{3_folio}}</p>
+    <h2 class="palabras"><span>{{3_titulo1}}</span><span>{{3_titulo2}}</span><span class="oro">{{3_titulo3}}</span></h2>
+    <p class="cuerpo">{{3_texto}}</p>
+  </section>
+
+  <!-- 05 COACH -->
+  <section class="capitulo cap-izquierda" data-cap="4">
+    <p class="folio">{{4_folio}}</p>
+    <h2 class="titular2">{{4_titulo1}}<br>{{4_titulo2}}</h2>
+    <p class="cuerpo">{{4_texto}}</p>
+    <p class="dato"><a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">@{{4_instagram}}</a></p>
+  </section>
+
+  <!-- 06 TRAYECTORIA -->
+  <section class="capitulo cap-derecha" id="trayectoria" data-cap="5">
+    <p class="folio">{{5_folio}}</p>
+    <h2 class="titular2">{{5_titulo1}}<br>{{5_titulo2}}</h2>
+    <div class="linea-tiempo">
+      <p><b>{{5_fecha1}}</b> {{5_hito1}}</p>
+      <p><b>{{5_fecha2}}</b> {{5_hito2}}</p>
+      <p><b>{{5_fecha3}}</b> {{5_hito3}}</p>
+    </div>
+  </section>
+
+  <!-- 07 ESCENARIOS -->
+  <section class="capitulo cap-izquierda" id="escenarios" data-cap="6">
+    <p class="folio">{{6_folio}}</p>
+    <h2 class="titular2">{{6_titulo1}}<br>{{6_titulo2}}</h2>
+    <ul class="escenarios">
+      <li>{{6_lugar1}}</li>
+      <li>{{6_lugar2}}</li>
+      <li>{{6_lugar3}}</li>
+      <li>{{6_lugar4}}</li>
+      <li>{{6_lugar5}}</li>
+    </ul>
+  </section>
+
+  <!-- 08 CIERRE -->
+  <section class="capitulo cap-cierre" data-cap="7">
+    <p class="folio">{{7_folio}}</p>
+    <h2 class="titular">{{7_titulo1}}<br><em>{{7_titulo2}}</em></h2>
+    <p class="entrada">{{7_texto}}</p>
+    <p class="cierre-links">
+      <a href="https://www.instagram.com/{{7_instagram}}" target="_blank" rel="noopener">Instagram @{{7_instagram}}</a>
+      <a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Coach @{{4_instagram}}</a>
+    </p>
+    <footer>{{7_pie}}</footer>
+  </section>
+
+</main>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

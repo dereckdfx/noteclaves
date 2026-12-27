@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/api/site" },
+    { "source": "/index.html", "destination": "/api/site" },
+    { "source": "/admin", "destination": "/admin/index.html" }
+  ],
+  "functions": { "api/site.mjs": { "includeFiles": "admin/{fields.json,template.html}" } },
+  "headers": [{ "source": "/admin(.*)", "headers": [
+    { "key": "X-Frame-Options", "value": "DENY" },
+    { "key": "X-Robots-Tag", "value": "noindex" }
+  ] }]
+}
