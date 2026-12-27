@@ -182,3 +182,9 @@ img,svg,canvas{max-width:100%}
 @media(min-width:761px) and (max-width:1190px){.barra-ig{display:none}.barra nav{gap:1rem}.barra nav a{letter-spacing:.04em}}
 @media(max-width:960px){.coleccion{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.coleccion{grid-template-columns:1fr;gap:2rem}.viajes{padding-block:9rem}.viajes h2{font-size:8vw}}
+.agenda{max-width:38rem;margin-top:1.5rem;line-height:1.6}
+.coleccion h4{margin:1.25rem 0 .6rem;text-transform:uppercase;color:var(--oro);font-size:.8rem;letter-spacing:.12em}
+.coleccion ul{padding-left:1.15rem;line-height:1.5}
+.coleccion li+li{margin-top:.45rem}
+.coleccion li::marker{color:var(--azul)}
+.coleccion article{overflow-wrap:anywhere}

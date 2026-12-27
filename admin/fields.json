@@ -359,6 +359,18 @@
     "Trabaja con V. Alonso la técnica de tus brazadas, la confianza y la seguridad en el agua.",
     400
   ],
+  "8_act11": [
+    "Experiencias",
+    "Actividad 1 · Natación con el coach",
+    "Practicar respiración y coordinación",
+    105
+  ],
+  "8_act12": [
+    "Experiencias",
+    "Actividad 2 · Natación con el coach",
+    "Corregir la brazada con el coach",
+    105
+  ],
   "8_name2": [
     "Experiencias",
     "Experiencia 2",
@@ -370,6 +382,18 @@
     "Características 2",
     "Practica cómo orientarte fuera de la alberca y mantener un ritmo constante en recorridos de resistencia.",
     400
+  ],
+  "8_act21": [
+    "Experiencias",
+    "Actividad 1 · Aguas abiertas",
+    "Orientarse con referencias de la costa",
+    105
+  ],
+  "8_act22": [
+    "Experiencias",
+    "Actividad 2 · Aguas abiertas",
+    "Nadar tramos a ritmo constante",
+    105
   ],
   "8_name3": [
     "Experiencias",
@@ -383,6 +407,18 @@
     "Explora paisajes a pie, comparte el camino con el grupo y desarrolla resistencia en contacto con la naturaleza.",
     400
   ],
+  "8_act31": [
+    "Experiencias",
+    "Actividad 1 · Senderismo",
+    "Recorrer senderos en grupo",
+    105
+  ],
+  "8_act32": [
+    "Experiencias",
+    "Actividad 2 · Senderismo",
+    "Hacer pausas para observar el paisaje",
+    105
+  ],
   "8_name4": [
     "Experiencias",
     "Experiencia 4",
@@ -394,6 +430,18 @@
     "Características 4",
     "Descubre nuevas rutas en bicicleta. El recorrido combina trabajo en equipo, convivencia y condición física.",
     400
+  ],
+  "8_act41": [
+    "Experiencias",
+    "Actividad 1 · Ciclismo",
+    "Rodar en grupo por nuevas rutas",
+    105
+  ],
+  "8_act42": [
+    "Experiencias",
+    "Actividad 2 · Ciclismo",
+    "Practicar cambios de ritmo",
+    105
   ],
   "8_name5": [
     "Experiencias",
@@ -407,6 +455,18 @@
     "Complementa la natación con ejercicios de fuerza y resistencia. El objetivo es ganar constancia dentro y fuera del agua.",
     400
   ],
+  "8_act51": [
+    "Experiencias",
+    "Actividad 1 · Gimnasio",
+    "Entrenar fuerza para la natación",
+    105
+  ],
+  "8_act52": [
+    "Experiencias",
+    "Actividad 2 · Gimnasio",
+    "Completar circuitos de resistencia",
+    105
+  ],
   "8_name6": [
     "Experiencias",
     "Experiencia 6",
@@ -419,6 +479,18 @@
     "Convive con el grupo al aire libre. Consulta con el coach la sede, la duración y el equipo que necesitas llevar.",
     400
   ],
+  "8_act61": [
+    "Experiencias",
+    "Actividad 1 · Campamento",
+    "Organizar el campamento en equipo",
+    105
+  ],
+  "8_act62": [
+    "Experiencias",
+    "Actividad 2 · Campamento",
+    "Explorar el entorno a pie",
+    105
+  ],
   "8_name7": [
     "Experiencias",
     "Experiencia 7",
@@ -430,5 +502,17 @@
     "Características 7",
     "Disfruta de tiempo en familia entre actividades y descanso. Pregunta qué salidas incluyen hotel, comidas o servicio de buffet.",
     400
+  ],
+  "8_act71": [
+    "Experiencias",
+    "Actividad 1 · Salidas familiares y descanso",
+    "Compartir comidas en familia",
+    105
+  ],
+  "8_act72": [
+    "Experiencias",
+    "Actividad 2 · Salidas familiares y descanso",
+    "Alternar paseos con tiempo de descanso",
+    105
   ]
 }
