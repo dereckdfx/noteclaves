@@ -80,13 +80,13 @@ const banco = new THREE.Mesh(
   new THREE.BoxGeometry(1.6, 1.5, 1.6),
   new THREE.MeshStandardMaterial({ color: 0x123a55, roughness: 0.6 })
 );
-banco.position.set(2.7, 0.55, 3);
+banco.position.set(4.9, 0.55, 3);
 scene.add(banco);
 const bancoTop = new THREE.Mesh(
   new THREE.BoxGeometry(1.8, 0.16, 1.8),
   new THREE.MeshStandardMaterial({ color: 0xf2b63c, roughness: 0.4 })
 );
-bancoTop.position.set(2.7, 1.36, 3);
+bancoTop.position.set(4.9, 1.36, 3);
 scene.add(bancoTop);
 
 /* ---------- El carril: dos cuerdas de boyas que se pierden en la niebla ---------- */
@@ -94,15 +94,19 @@ const LARGO = 190;
 const grupo = new THREE.Group();
 scene.add(grupo);
 
-const geoBoya = new THREE.SphereGeometry(0.32, esMovil ? 10 : 20, esMovil ? 8 : 16);
+const geoBoya = new THREE.SphereGeometry(0.21, esMovil ? 10 : 20, esMovil ? 8 : 16);
 const matOro = new THREE.MeshStandardMaterial({ color: 0xf2b63c, roughness: 0.35, metalness: 0.25 });
 const matAzul = new THREE.MeshStandardMaterial({ color: 0x19b8e6, roughness: 0.35, metalness: 0.1 });
 const matBlanco = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.5 });
+/* Versiones suaves para el carril: se ven dentro del mar sin tapar texto ni nadador */
+const matOroSuave = new THREE.MeshStandardMaterial({ color: 0xf2b63c, roughness: 0.4, transparent: true, opacity: 0.5 });
+const matAzulSuave = new THREE.MeshStandardMaterial({ color: 0x19b8e6, roughness: 0.4, transparent: true, opacity: 0.45 });
+const matBlancoSuave = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.5, transparent: true, opacity: 0.4 });
 
-for (const lado of [-3.4, 3.4]) {
+for (const lado of [-5.6, 5.6]) {
   for (let z = 8; z > -LARGO; z -= 2.1) {
     const i = Math.round((8 - z) / 2.1);
-    const boya = new THREE.Mesh(geoBoya, i % 5 === 0 ? matOro : (i % 2 ? matAzul : matBlanco));
+    const boya = new THREE.Mesh(geoBoya, i % 5 === 0 ? matOroSuave : (i % 2 ? matAzulSuave : matBlancoSuave));
     boya.position.set(lado, Math.sin(z * 0.7 + lado) * 0.14, z);
     boya.scale.y = 0.82;
     grupo.add(boya);
@@ -110,7 +114,7 @@ for (const lado of [-3.4, 3.4]) {
   // cuerda
   const cuerda = new THREE.Mesh(
     new THREE.CylinderGeometry(0.03, 0.03, LARGO + 16, 6),
-    new THREE.MeshBasicMaterial({ color: 0x0b6fa8 })
+    new THREE.MeshBasicMaterial({ color: 0x0b6fa8, transparent: true, opacity: 0.35 })
   );
   cuerda.rotation.x = Math.PI / 2;
   cuerda.position.set(lado, 0, 8 - (LARGO + 16) / 2);
@@ -120,7 +124,7 @@ for (const lado of [-3.4, 3.4]) {
 /* Fondo del carril: línea negra de alberca */
 const fondo = new THREE.Mesh(
   new THREE.PlaneGeometry(0.7, LARGO + 30),
-  new THREE.MeshBasicMaterial({ color: 0x0a3550 })
+  new THREE.MeshBasicMaterial({ color: 0x0a3550, transparent: true, opacity: 0.55 })
 );
 fondo.rotation.x = -Math.PI / 2;
 fondo.position.set(0, -2.6, -LARGO / 2);
@@ -128,7 +132,7 @@ grupo.add(fondo);
 for (let z = 0; z > -LARGO; z -= 12) {
   const marca = new THREE.Mesh(
     new THREE.PlaneGeometry(2.4, 0.35),
-    new THREE.MeshBasicMaterial({ color: 0xf2b63c })
+    new THREE.MeshBasicMaterial({ color: 0xf2b63c, transparent: true, opacity: 0.4 })
   );
   marca.rotation.x = -Math.PI / 2;
   marca.position.set(0, -2.58, z);
@@ -139,8 +143,9 @@ for (let z = 0; z > -LARGO; z -= 12) {
 const anillos = [];
 const geoAnillo = new THREE.TorusGeometry(4.6, 0.09, esMovil ? 8 : 14, esMovil ? 48 : 90);
 for (let i = 0; i < 16; i++) {
-  const anillo = new THREE.Mesh(geoAnillo, i % 3 === 0 ? matOro : matAzul);
-  anillo.position.set(0, 0.4, -6 - i * 12);
+  const anillo = new THREE.Mesh(geoAnillo, i % 3 === 0 ? matOroSuave : matAzulSuave);
+  anillo.position.set(i % 2 ? -7.2 : 7.2, -1.1, -10 - i * 12);
+  anillo.scale.setScalar(0.55);
   grupo.add(anillo);
   anillos.push(anillo);
 }
@@ -212,6 +217,7 @@ for (const m of MODELOS) {
 const nadador = new THREE.Group();      // posición en el mundo
 const nadadorCuerpo = new THREE.Group(); // rotación del cuerpo (clavado / nado)
 nadador.add(nadadorCuerpo);
+nadador.position.set(4.9, 2.95, 3);
 scene.add(nadador);
 let nadadorListo = false;
 loader.load('assets/models/nadador.glb', (gltf) => {
@@ -286,6 +292,7 @@ addEventListener('scroll', medirScroll, { passive: true });
 medirScroll();
 
 const barra = document.getElementById('progresoBarra');
+const grito = document.getElementById('grito');
 const metros = document.getElementById('metros');
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -330,17 +337,20 @@ function animar() {
   }
   posMar.needsUpdate = true;
 
-  // Cámara: empieza fuera del mar mirando el horizonte y se sumerge tras el clavado
-  const camY = mezcla(3.6, 1.15, sumergido) + Math.sin(t * 0.8) * mezcla(0.06, 0.22, sumergido);
+  // Cámara: arranca arriba mirando el mar y el banco, desciende siguiendo
+  // al nadador en el clavado y queda a su nivel ya nadando
+  const descenso = suave(0.02, 0.18, p);
+  const sigue = suave(0.02, 0.07, p) * (1 - suave(0.16, 0.26, p));
+  const camY = mezcla(13.5, 1.15, descenso) + Math.sin(t * 0.8) * mezcla(0.05, 0.22, sumergido);
   camera.position.set(
-    Math.sin(p * Math.PI * 6) * mezcla(0.4, 1.7, sumergido),
+    mezcla(-2.4, Math.sin(p * Math.PI * 6) * 1.7, descenso),
     camY,
-    z
+    z + mezcla(8, 0, descenso)
   );
   camera.lookAt(
-    mezcla(0.6, Math.sin(p * Math.PI * 6 + 0.6) * 1.7, sumergido),
-    mezcla(1.6, 0.55, sumergido),
-    z - 14
+    mezcla(mezcla(1.6, Math.sin(p * Math.PI * 6 + 0.6) * 1.7, sumergido), nadador.position.x, sigue),
+    mezcla(mezcla(-0.6, 0.55, sumergido), nadador.position.y, sigue),
+    mezcla(z - 16, nadador.position.z, sigue)
   );
   camera.rotation.z += Math.sin(t * 0.5) * 0.012 * sumergido;
 
@@ -350,7 +360,7 @@ function animar() {
       // Arco del clavado: del banco (2.7, 2.9, 3) a la entrada al agua
       const a = clavado;
       nadador.position.set(
-        mezcla(2.7, ENTRADA.x, a),
+        mezcla(4.9, ENTRADA.x, a),
         mezcla(2.95, -0.4, a) + Math.sin(a * Math.PI) * 1.5,
         mezcla(3, ENTRADA.z, a)
       );
@@ -417,6 +427,11 @@ function animar() {
     f.rotation.y += 0.0025;
   }
 
+  if (grito) {
+    const g = suave(0.045, 0.09, p) * (1 - suave(0.145, 0.2, p));
+    grito.style.opacity = g.toFixed(3);
+    grito.style.transform = `rotate(-7deg) translateY(${(0.2 - g * 0.35).toFixed(3)}em) scale(${(0.7 + g * 0.45).toFixed(3)})`;
+  }
   if (barra) barra.style.height = (progresoSuave * 100).toFixed(1) + '%';
   if (metros) metros.textContent = Math.round(progresoSuave * 400);
 

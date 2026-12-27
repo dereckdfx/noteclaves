@@ -138,3 +138,7 @@ img,svg,canvas{max-width:100%}
 .cap-apertura .folio{color:#ffd9a0}
 .cap-apertura .baja{color:#ffd9a0}
 @media(max-width:760px){.cap-apertura{min-height:145svh;padding-top:15vh}}
+/* Grito al caer: aparece con el clavado, atado al scroll desde JS */
+.grito{display:block;font-size:.34em;line-height:1;color:var(--oro);letter-spacing:.02em;
+  opacity:0;transform:rotate(-7deg) translateY(.2em) scale(.7);transform-origin:left center;
+  -webkit-text-stroke:0;text-shadow:0 3px 18px rgba(20,8,30,.75);pointer-events:none;will-change:opacity,transform}
