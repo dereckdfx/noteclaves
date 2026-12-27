@@ -44,25 +44,25 @@
   "9_hotel": [
     "Próxima salida",
     "Hospedaje",
-    "Glamping",
+    "camping o glamping",
     100
   ],
   "9_fecha": [
     "Próxima salida",
     "Fecha",
-    "Por confirmar",
+    "23 y 24 de enero",
     100
   ],
   "9_precio": [
     "Próxima salida",
     "Precio",
-    "Por confirmar",
+    "Desde $1,750 por persona",
     100
   ],
   "9_plan": [
     "Próxima salida",
     "Actividades",
-    "El itinerario de esta salida está por confirmar. Consulta con el coach qué actividades y servicios incluye el hospedaje.",
+    "Elige entre acampar en el parque o dormir en glamping con desayuno americano. Consulta el itinerario con el coach.",
     400
   ],
   "8_title": [
@@ -544,5 +544,29 @@
     "Instagram de la clínica",
     "noteclaves.mx",
     30
+  ],
+  "9_camp": [
+    "Próxima salida",
+    "Camping · tarifa",
+    "Camping · $1,750 por persona",
+    350
+  ],
+  "9_campinfo": [
+    "Próxima salida",
+    "Camping · detalles",
+    "Aparta con $800. Incluye entrada, regaderas, espacio para acampar, seguro del viajero y transporte redondo.",
+    350
+  ],
+  "9_glamp": [
+    "Próxima salida",
+    "Glamping · tarifa",
+    "Glamping · desde $2,377 por persona",
+    350
+  ],
+  "9_glampinfo": [
+    "Próxima salida",
+    "Glamping · detalles",
+    "Aparta con $1,000. Por persona según ocupación de la tienda: $2,805 entre dos, $2,586 entre tres o $2,377 entre cuatro. Incluye entrada, glamping, desayuno americano y transporte.",
+    350
   ]
 }

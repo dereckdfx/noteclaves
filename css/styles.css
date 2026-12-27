@@ -220,3 +220,21 @@ main section{scroll-margin-top:8rem}
   .barra nav a{padding:1rem 0}
   .cap-apertura{padding-top:max(8rem,16svh)}
 }
+
+/* Carteles originales NTC */
+.cartel{display:block;overflow:hidden;border-radius:12px;box-shadow:0 12px 36px #0005;cursor:zoom-in}
+.cartel img{display:block;width:100%;height:auto}
+.cartel:hover,.cartel:focus-visible{outline:2px solid var(--oro);outline-offset:4px}
+.opciones{grid-column:1/-1;display:grid;grid-template-columns:2fr 3fr;gap:clamp(1.5rem,3vw,3rem)}
+.opciones h3{color:var(--oro);font-size:1.2rem;margin:1.4rem 0 .6rem}
+.opciones p{line-height:1.6}
+#coach,#manifiesto{display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:5vw}
+#manifiesto{grid-template-columns:38% minmax(0,1fr)}
+#manifiesto .cartel{grid-area:1/1}
+#coach .cartel{width:min(100%,42vh);justify-self:center}
+#coach .titular2{font-size:min(9vw,8rem)}
+@media(max-width:760px){
+  .opciones,#coach,#manifiesto{display:flex;flex-direction:column;align-items:stretch;gap:2rem}
+  #coach .cartel,#manifiesto .cartel{align-self:center;width:min(100%,380px)}
+  #coach .titular2{font-size:14vw}
+}
