@@ -52,12 +52,16 @@
 
 <header class="barra">
   <a class="marca" href="#inicio">NO TE <span>CLAVES</span></a>
-  <nav>
-    <a href="#programas">Programas</a>
-    <a href="#filosofia">Filosofía</a>
-    <a href="#trayectoria">Trayectoria</a>
-    <a href="#escenarios">Escenarios</a>
+  <nav aria-label="Secciones">
+    <a href="#proxima-salida">Próxima salida</a>
     <a href="#experiencias">Experiencias</a>
+    <a href="#programas">Programas</a>
+    <a href="#coach">Coach</a>
+    <a href="#escenarios">Escenarios</a>
+    <a href="#trayectoria">Trayectoria</a>
+    <a href="#filosofia">Filosofía</a>
+    <a href="#manifiesto">Manifiesto</a>
+    <a href="#contacto">Contacto</a>
   </nav>
   <a class="barra-ig" href="https://www.instagram.com/{{7_instagram}}" target="_blank" rel="noopener">@{{7_instagram}}</a>
 </header>
@@ -67,7 +71,6 @@
 
 <main id="inicio">
 
-  <!-- 01 APERTURA -->
   <section class="capitulo cap-apertura" data-cap="0">
     <p class="folio">{{0_folio}}</p>
     <h1 class="titular">{{0_titulo1}}<br>{{0_titulo2}}<br><em>{{0_titulo3}}</em></h1>
@@ -76,14 +79,36 @@
     <p class="baja">{{0_baja}}</p>
   </section>
 
-  <!-- 02 FRASE -->
-  <section class="capitulo cap-derecha" data-cap="1">
-    <p class="folio">{{1_folio}}</p>
-    <blockquote class="frase">{{1_frase}}</blockquote>
-    <p class="cuerpo">{{1_texto}}</p>
+  <section id="proxima-salida" data-cap="9" class="salida">
+    <div class="destino">
+      <p class="folio">02 — Próxima salida</p>
+      <h2>{{9_destino}}</h2>
+      <p class="alojamiento"><svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 32 27H2L21 2M10 27l7-12 7 12M17 15v12"/></svg>Hospedaje en {{9_hotel}}</p>
+    </div>
+    <div class="datos">
+      <dl><div><dt>Fecha</dt><dd>{{9_fecha}}</dd></div><div><dt>Precio</dt><dd>{{9_precio}}</dd></div></dl>
+      <h3>Actividades</h3>
+      <p>{{9_plan}}</p>
+      <a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Preguntar al coach ↗</a>
+    </div>
   </section>
 
-  <!-- 03 PROGRAMAS -->
+  <section class="capitulo viajes" id="experiencias" data-cap="8">
+    <p class="folio">03 — Experiencias</p>
+    <h2>{{8_title}}</h2>
+    <p class="agenda">Elige qué quieres hacer. Confirma con el coach las actividades, el nivel y los servicios de cada salida antes de reservar.</p>
+    <div class="coleccion">
+      <article><a href="/assets/experiencias/ntc-2.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name1}}"><img src="/assets/experiencias/ntc-2.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name1}}"></a><h3>{{8_name1}}</h3><p>{{8_desc1}}</p><h4>Actividades previstas</h4><ul><li>{{8_act11}}</li><li>{{8_act12}}</li></ul></article>
+      <article><a href="/assets/experiencias/ntc-5.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name2}}"><img src="/assets/experiencias/ntc-5.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name2}}"></a><h3>{{8_name2}}</h3><p>{{8_desc2}}</p><h4>Actividades previstas</h4><ul><li>{{8_act21}}</li><li>{{8_act22}}</li></ul></article>
+      <article><a href="/assets/experiencias/ntc-3.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name3}}"><img src="/assets/experiencias/ntc-3.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name3}}"></a><h3>{{8_name3}}</h3><p>{{8_desc3}}</p><h4>Actividades previstas</h4><ul><li>{{8_act31}}</li><li>{{8_act32}}</li></ul></article>
+      <article><a href="/assets/experiencias/ntc-4.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name4}}"><img src="/assets/experiencias/ntc-4.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name4}}"></a><h3>{{8_name4}}</h3><p>{{8_desc4}}</p><h4>Actividades previstas</h4><ul><li>{{8_act41}}</li><li>{{8_act42}}</li></ul></article>
+      <article><h3>{{8_name5}}</h3><p>{{8_desc5}}</p><h4>Actividades previstas</h4><ul><li>{{8_act51}}</li><li>{{8_act52}}</li></ul></article>
+      <article><h3>{{8_name6}}</h3><p>{{8_desc6}}</p><h4>Actividades previstas</h4><ul><li>{{8_act61}}</li><li>{{8_act62}}</li></ul></article>
+      <article><h3>{{8_name7}}</h3><p>{{8_desc7}}</p><h4>Actividades previstas</h4><ul><li>{{8_act71}}</li><li>{{8_act72}}</li></ul></article>
+    </div>
+    <a class="consulta" href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Consultar fechas con el coach ↗</a>
+  </section>
+
   <section class="capitulo cap-izquierda" id="programas" data-cap="2">
     <p class="folio">{{2_folio}}</p>
     <h2 class="titular2">{{2_titulo1}}<br>{{2_titulo2}}</h2>
@@ -98,33 +123,13 @@
     <a class="consulta" href="#experiencias">Explorar experiencias ↓</a>
   </section>
 
-  <!-- 04 FILOSOFÍA -->
-  <section class="capitulo cap-derecha" id="filosofia" data-cap="3">
-    <p class="folio">{{3_folio}}</p>
-    <h2 class="palabras"><span>{{3_titulo1}}</span><span>{{3_titulo2}}</span><span class="oro">{{3_titulo3}}</span></h2>
-    <p class="cuerpo">{{3_texto}}</p>
-  </section>
-
-  <!-- 05 COACH -->
-  <section class="capitulo cap-izquierda" data-cap="4">
+  <section id="coach" class="capitulo cap-izquierda" data-cap="4">
     <p class="folio">{{4_folio}}</p>
     <h2 class="titular2">{{4_titulo1}}<br>{{4_titulo2}}</h2>
     <p class="cuerpo">{{4_texto}}</p>
     <p class="dato"><a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">@{{4_instagram}}</a></p>
   </section>
 
-  <!-- 06 TRAYECTORIA -->
-  <section class="capitulo cap-derecha" id="trayectoria" data-cap="5">
-    <p class="folio">{{5_folio}}</p>
-    <h2 class="titular2">{{5_titulo1}}<br>{{5_titulo2}}</h2>
-    <div class="linea-tiempo">
-      <p><b>{{5_fecha1}}</b> {{5_hito1}}</p>
-      <p><b>{{5_fecha2}}</b> {{5_hito2}}</p>
-      <p><b>{{5_fecha3}}</b> {{5_hito3}}</p>
-    </div>
-  </section>
-
-  <!-- 07 ESCENARIOS -->
   <section class="capitulo cap-izquierda" id="escenarios" data-cap="6">
     <p class="folio">{{6_folio}}</p>
     <h2 class="titular2">{{6_titulo1}}<br>{{6_titulo2}}</h2>
@@ -137,38 +142,29 @@
     </ul>
   </section>
 
-  <section id="proxima-salida" data-cap="9" class="salida">
-    <div class="destino">
-      <p class="folio">Próxima salida</p>
-      <h2>{{9_destino}}</h2>
-      <p class="alojamiento"><svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 32 27H2L21 2M10 27l7-12 7 12M17 15v12"/></svg>Hospedaje en {{9_hotel}}</p>
-    </div>
-    <div class="datos">
-      <dl><div><dt>Fecha</dt><dd>{{9_fecha}}</dd></div><div><dt>Precio</dt><dd>{{9_precio}}</dd></div></dl>
-      <h3>Actividades</h3>
-      <p>{{9_plan}}</p>
-      <a href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Preguntar al coach ↗</a>
+  <section class="capitulo cap-derecha" id="trayectoria" data-cap="5">
+    <p class="folio">{{5_folio}}</p>
+    <h2 class="titular2">{{5_titulo1}}<br>{{5_titulo2}}</h2>
+    <div class="linea-tiempo">
+      <p><b>{{5_fecha1}}</b> {{5_hito1}}</p>
+      <p><b>{{5_fecha2}}</b> {{5_hito2}}</p>
+      <p><b>{{5_fecha3}}</b> {{5_hito3}}</p>
     </div>
   </section>
 
-  <section class="capitulo viajes" id="experiencias" data-cap="8">
-    <p class="folio">NTC · México</p>
-    <h2>{{8_title}}</h2>
-    <p class="agenda">Elige qué quieres hacer. Confirma con el coach las actividades, el nivel y los servicios de cada salida antes de reservar.</p>
-    <div class="coleccion">
-      <article><a href="/assets/experiencias/ntc-2.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name1}}"><img src="/assets/experiencias/ntc-2.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name1}}"></a><h3>{{8_name1}}</h3><p>{{8_desc1}}</p><h4>Actividades previstas</h4><ul><li>{{8_act11}}</li><li>{{8_act12}}</li></ul></article>
-      <article><a href="/assets/experiencias/ntc-5.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name2}}"><img src="/assets/experiencias/ntc-5.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name2}}"></a><h3>{{8_name2}}</h3><p>{{8_desc2}}</p><h4>Actividades previstas</h4><ul><li>{{8_act21}}</li><li>{{8_act22}}</li></ul></article>
-      <article><a href="/assets/experiencias/ntc-3.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name3}}"><img src="/assets/experiencias/ntc-3.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name3}}"></a><h3>{{8_name3}}</h3><p>{{8_desc3}}</p><h4>Actividades previstas</h4><ul><li>{{8_act31}}</li><li>{{8_act32}}</li></ul></article>
-      <article><a href="/assets/experiencias/ntc-4.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name4}}"><img src="/assets/experiencias/ntc-4.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name4}}"></a><h3>{{8_name4}}</h3><p>{{8_desc4}}</p><h4>Actividades previstas</h4><ul><li>{{8_act41}}</li><li>{{8_act42}}</li></ul></article>
-      <article><a href="/assets/experiencias/ntc-6.jpg" target="_blank" rel="noopener" aria-label="Ampliar cartel de {{8_name5}}"><img src="/assets/experiencias/ntc-6.jpg" width="878" height="1097" loading="lazy" alt="Cartel de {{8_name5}}"></a><h3>{{8_name5}}</h3><p>{{8_desc5}}</p><h4>Actividades previstas</h4><ul><li>{{8_act51}}</li><li>{{8_act52}}</li></ul></article>
-      <article><h3>{{8_name6}}</h3><p>{{8_desc6}}</p><h4>Actividades previstas</h4><ul><li>{{8_act61}}</li><li>{{8_act62}}</li></ul></article>
-      <article><h3>{{8_name7}}</h3><p>{{8_desc7}}</p><h4>Actividades previstas</h4><ul><li>{{8_act71}}</li><li>{{8_act72}}</li></ul></article>
-    </div>
-    <a class="consulta" href="https://www.instagram.com/{{4_instagram}}" target="_blank" rel="noopener">Consultar fechas con el coach ↗</a>
+  <section class="capitulo cap-derecha" id="filosofia" data-cap="3">
+    <p class="folio">{{3_folio}}</p>
+    <h2 class="palabras"><span>{{3_titulo1}}</span><span>{{3_titulo2}}</span><span class="oro">{{3_titulo3}}</span></h2>
+    <p class="cuerpo">{{3_texto}}</p>
   </section>
 
-  <!-- 08 CIERRE -->
-  <section class="capitulo cap-cierre" data-cap="7">
+  <section id="manifiesto" class="capitulo cap-derecha" data-cap="1">
+    <p class="folio">{{1_folio}}</p>
+    <blockquote class="frase">{{1_frase}}</blockquote>
+    <p class="cuerpo">{{1_texto}}</p>
+  </section>
+
+  <section id="contacto" class="capitulo cap-cierre" data-cap="7">
     <p class="folio">{{7_folio}}</p>
     <h2 class="titular">{{7_titulo1}}<br><em>{{7_titulo2}}</em></h2>
     <p class="entrada">{{7_texto}}</p>
@@ -185,5 +181,6 @@
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module" src="/js/main.js"></script>
+<script src="/js/nav.js"></script>
 </body>
 </html>

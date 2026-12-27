@@ -126,7 +126,7 @@ $('preview').onclick = () => {
   frame.srcdoc = render(template, fields, draft)
     .replace('<head>', '<head><base href="/">')
     .replace('<div id="intro"', '<div id="intro" class="lista"')
-    .replace('<script type="importmap">', '<script>document.querySelector(\'[data-cap="' + current + '"]\').scrollIntoView({behavior:"instant",block:"center"})</script><script type="importmap">');
+    .replace('<script type="importmap">', '<script>document.querySelector(\'[data-cap="' + Object.keys(fields).find(key => fields[key][0] === sections[current]).split('_')[0] + '"]\').scrollIntoView({behavior:"instant",block:"center"})</script><script type="importmap">');
   $('viewer').showModal();
 };
 $('close').onclick = () => $('viewer').close();

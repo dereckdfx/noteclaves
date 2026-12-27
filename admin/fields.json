@@ -35,311 +35,35 @@
     "AVENTURA",
     30
   ],
-  "1_folio": [
-    "Manifiesto",
-    "Encabezado",
-    "02 — Manifiesto",
-    110
+  "9_destino": [
+    "Próxima salida",
+    "Destino",
+    "Las Estacas",
+    100
   ],
-  "1_texto": [
-    "Manifiesto",
-    "Descripción",
-    "Aquí no importa tu edad, tu nivel ni tu historia. Importa que entres, que respires y que avances un metro más que ayer.",
-    500
+  "9_hotel": [
+    "Próxima salida",
+    "Hospedaje",
+    "Glamping",
+    100
   ],
-  "1_frase": [
-    "Manifiesto",
-    "Frase",
-    "“Si el agua trata a todos por igual, en el agua todos empezamos desde el mismo lugar.”",
-    240
+  "9_fecha": [
+    "Próxima salida",
+    "Fecha",
+    "Por confirmar",
+    100
   ],
-  "2_folio": [
-    "Programas",
-    "Encabezado",
-    "03 — Programas",
-    110
+  "9_precio": [
+    "Próxima salida",
+    "Precio",
+    "Por confirmar",
+    100
   ],
-  "2_titulo1": [
-    "Programas",
-    "Título · línea 1",
-    "SEIS",
-    30
-  ],
-  "2_titulo2": [
-    "Programas",
-    "Título · línea 2",
-    "RUTAS",
-    30
-  ],
-  "2_ruta1": [
-    "Programas",
-    "Programa 1",
-    "Clínica de Natación",
-    75
-  ],
-  "2_detalle1": [
-    "Programas",
-    "Descripción 1",
-    "Técnica, respiración y corrección de estilo, metro a metro.",
-    220
-  ],
-  "2_ruta2": [
-    "Programas",
-    "Programa 2",
-    "Aguas Abiertas",
-    75
-  ],
-  "2_detalle2": [
-    "Programas",
-    "Descripción 2",
-    "Del carril al cenote, del río al mar. Orientación y seguridad fuera de la alberca.",
-    220
-  ],
-  "2_ruta3": [
-    "Programas",
-    "Programa 3",
-    "Entrenamiento Complementario",
-    75
-  ],
-  "2_detalle3": [
-    "Programas",
-    "Descripción 3",
-    "Fuerza, movilidad y trabajo en seco para nadar más lejos.",
-    220
-  ],
-  "2_ruta4": [
-    "Programas",
-    "Programa 4",
-    "Preparación Competitiva",
-    75
-  ],
-  "2_detalle4": [
-    "Programas",
-    "Descripción 4",
-    "Series, ritmos y estrategia para competir sin improvisar.",
-    220
-  ],
-  "2_ruta5": [
-    "Programas",
-    "Programa 5",
-    "NTC Niños",
-    75
-  ],
-  "2_detalle5": [
-    "Programas",
-    "Descripción 5",
-    "Primeras brazadas con juego, confianza y respeto por el agua.",
-    220
-  ],
-  "2_ruta6": [
-    "Programas",
-    "Programa 6",
-    "Viajes",
-    75
-  ],
-  "2_detalle6": [
-    "Programas",
-    "Descripción 6",
-    "Expediciones a nadar donde el mapa se moja.",
-    220
-  ],
-  "3_folio": [
-    "Filosofía",
-    "Encabezado",
-    "04 — Filosofía",
-    110
-  ],
-  "3_texto": [
-    "Filosofía",
-    "Descripción",
-    "Tres palabras, en ese orden. Primero aprendes. Luego repites hasta que el cuerpo lo sabe. Después, ya no puedes dejarlo.",
-    500
-  ],
-  "3_titulo1": [
-    "Filosofía",
-    "Título · línea 1",
-    "APRENDIZAJE",
-    30
-  ],
-  "3_titulo2": [
-    "Filosofía",
-    "Título · línea 2",
-    "CONSTANCIA",
-    30
-  ],
-  "3_titulo3": [
-    "Filosofía",
-    "Título · línea 3",
-    "PASIÓN",
-    30
-  ],
-  "4_folio": [
-    "Coach",
-    "Encabezado",
-    "05 — Coach",
-    110
-  ],
-  "4_texto": [
-    "Coach",
-    "Descripción",
-    "Al frente de No Te Claves. La técnica se corrige en el borde de la alberca, no desde un escritorio.",
-    500
-  ],
-  "4_titulo1": [
-    "Coach",
-    "Título · línea 1",
-    "V.",
-    30
-  ],
-  "4_titulo2": [
-    "Coach",
-    "Título · línea 2",
-    "ALONSO",
-    30
-  ],
-  "5_folio": [
-    "Trayectoria",
-    "Encabezado",
-    "06 — Trayectoria",
-    110
-  ],
-  "5_titulo1": [
-    "Trayectoria",
-    "Título · línea 1",
-    "2012",
-    30
-  ],
-  "5_titulo2": [
-    "Trayectoria",
-    "Título · línea 2",
-    "—2026",
-    30
-  ],
-  "5_fecha1": [
-    "Trayectoria",
-    "Fecha 1",
-    "2012",
-    24
-  ],
-  "5_hito1": [
-    "Trayectoria",
-    "Hito 1",
-    "Primeras clínicas. Un carril, pocos alumnos, una obsesión: la técnica.",
-    220
-  ],
-  "5_fecha2": [
-    "Trayectoria",
-    "Fecha 2",
-    "+10 años",
-    24
-  ],
-  "5_hito2": [
-    "Trayectoria",
-    "Hito 2",
-    "Generaciones de nadadores, de niños a competidores de aguas abiertas.",
-    220
-  ],
-  "5_fecha3": [
-    "Trayectoria",
-    "Fecha 3",
-    "2026",
-    24
-  ],
-  "5_hito3": [
-    "Trayectoria",
-    "Hito 3",
-    "No Te Claves sigue creciendo: más rutas, más agua, misma exigencia.",
-    220
-  ],
-  "6_folio": [
-    "Escenarios",
-    "Encabezado",
-    "07 — Escenarios",
-    110
-  ],
-  "6_titulo1": [
-    "Escenarios",
-    "Título · línea 1",
-    "DONDE",
-    30
-  ],
-  "6_titulo2": [
-    "Escenarios",
-    "Título · línea 2",
-    "NADAMOS",
-    30
-  ],
-  "6_lugar1": [
-    "Escenarios",
-    "Lugar 1",
-    "Sports World",
-    65
-  ],
-  "6_lugar2": [
-    "Escenarios",
-    "Lugar 2",
-    "Cenotes",
-    65
-  ],
-  "6_lugar3": [
-    "Escenarios",
-    "Lugar 3",
-    "Acuática Samil",
-    65
-  ],
-  "6_lugar4": [
-    "Escenarios",
-    "Lugar 4",
-    "Alberca Olímpica",
-    65
-  ],
-  "6_lugar5": [
-    "Escenarios",
-    "Lugar 5",
-    "Playas & Ríos",
-    65
-  ],
-  "7_folio": [
-    "Contacto",
-    "Encabezado",
-    "08 — Entra al agua",
-    110
-  ],
-  "7_texto": [
-    "Contacto",
-    "Descripción",
-    "Estado de México · CP 55024\nClínica de natación · +10 años",
-    500
-  ],
-  "7_pie": [
-    "Contacto",
-    "Pie de página",
-    "© 2026 No Te Claves — Vive la Aventura",
-    110
-  ],
-  "7_titulo1": [
-    "Contacto",
-    "Título · línea 1",
-    "NO TE",
-    30
-  ],
-  "7_titulo2": [
-    "Contacto",
-    "Título · línea 2",
-    "CLAVES",
-    30
-  ],
-  "4_instagram": [
-    "Coach",
-    "Instagram del coach",
-    "v.alonso",
-    30
-  ],
-  "7_instagram": [
-    "Contacto",
-    "Instagram de la clínica",
-    "noteclaves.mx",
-    30
+  "9_plan": [
+    "Próxima salida",
+    "Actividades",
+    "El itinerario de esta salida está por confirmar. Consulta con el coach qué actividades y servicios incluye el hospedaje.",
+    400
   ],
   "8_title": [
     "Experiencias",
@@ -515,34 +239,310 @@
     "Alternar paseos con tiempo de descanso",
     105
   ],
-  "9_destino": [
-    "Próxima salida",
-    "Destino",
-    "Las Estacas",
-    100
+  "2_folio": [
+    "Programas",
+    "Encabezado",
+    "04 — Programas",
+    110
   ],
-  "9_hotel": [
-    "Próxima salida",
-    "Hospedaje",
-    "Glamping",
-    100
+  "2_titulo1": [
+    "Programas",
+    "Título · línea 1",
+    "SEIS",
+    30
   ],
-  "9_fecha": [
-    "Próxima salida",
-    "Fecha",
-    "Por confirmar",
-    100
+  "2_titulo2": [
+    "Programas",
+    "Título · línea 2",
+    "RUTAS",
+    30
   ],
-  "9_precio": [
-    "Próxima salida",
-    "Precio",
-    "Por confirmar",
-    100
+  "2_ruta1": [
+    "Programas",
+    "Programa 1",
+    "Clínica de Natación",
+    75
   ],
-  "9_plan": [
-    "Próxima salida",
-    "Actividades",
-    "El itinerario de esta salida está por confirmar. Consulta con el coach qué actividades y servicios incluye el hospedaje.",
-    400
+  "2_detalle1": [
+    "Programas",
+    "Descripción 1",
+    "Técnica, respiración y corrección de estilo, metro a metro.",
+    220
+  ],
+  "2_ruta2": [
+    "Programas",
+    "Programa 2",
+    "Aguas Abiertas",
+    75
+  ],
+  "2_detalle2": [
+    "Programas",
+    "Descripción 2",
+    "Del carril al cenote, del río al mar. Orientación y seguridad fuera de la alberca.",
+    220
+  ],
+  "2_ruta3": [
+    "Programas",
+    "Programa 3",
+    "Entrenamiento Complementario",
+    75
+  ],
+  "2_detalle3": [
+    "Programas",
+    "Descripción 3",
+    "Fuerza, movilidad y trabajo en seco para nadar más lejos.",
+    220
+  ],
+  "2_ruta4": [
+    "Programas",
+    "Programa 4",
+    "Preparación Competitiva",
+    75
+  ],
+  "2_detalle4": [
+    "Programas",
+    "Descripción 4",
+    "Series, ritmos y estrategia para competir sin improvisar.",
+    220
+  ],
+  "2_ruta5": [
+    "Programas",
+    "Programa 5",
+    "NTC Niños",
+    75
+  ],
+  "2_detalle5": [
+    "Programas",
+    "Descripción 5",
+    "Primeras brazadas con juego, confianza y respeto por el agua.",
+    220
+  ],
+  "2_ruta6": [
+    "Programas",
+    "Programa 6",
+    "Viajes",
+    75
+  ],
+  "2_detalle6": [
+    "Programas",
+    "Descripción 6",
+    "Expediciones a nadar donde el mapa se moja.",
+    220
+  ],
+  "4_folio": [
+    "Coach",
+    "Encabezado",
+    "05 — Coach",
+    110
+  ],
+  "4_texto": [
+    "Coach",
+    "Descripción",
+    "Al frente de No Te Claves. La técnica se corrige en el borde de la alberca, no desde un escritorio.",
+    500
+  ],
+  "4_titulo1": [
+    "Coach",
+    "Título · línea 1",
+    "V.",
+    30
+  ],
+  "4_titulo2": [
+    "Coach",
+    "Título · línea 2",
+    "ALONSO",
+    30
+  ],
+  "4_instagram": [
+    "Coach",
+    "Instagram del coach",
+    "v.alonso",
+    30
+  ],
+  "6_folio": [
+    "Escenarios",
+    "Encabezado",
+    "06 — Escenarios",
+    110
+  ],
+  "6_titulo1": [
+    "Escenarios",
+    "Título · línea 1",
+    "DONDE",
+    30
+  ],
+  "6_titulo2": [
+    "Escenarios",
+    "Título · línea 2",
+    "NADAMOS",
+    30
+  ],
+  "6_lugar1": [
+    "Escenarios",
+    "Lugar 1",
+    "Sports World",
+    65
+  ],
+  "6_lugar2": [
+    "Escenarios",
+    "Lugar 2",
+    "Cenotes",
+    65
+  ],
+  "6_lugar3": [
+    "Escenarios",
+    "Lugar 3",
+    "Acuática Samil",
+    65
+  ],
+  "6_lugar4": [
+    "Escenarios",
+    "Lugar 4",
+    "Alberca Olímpica",
+    65
+  ],
+  "6_lugar5": [
+    "Escenarios",
+    "Lugar 5",
+    "Playas & Ríos",
+    65
+  ],
+  "5_folio": [
+    "Trayectoria",
+    "Encabezado",
+    "07 — Trayectoria",
+    110
+  ],
+  "5_titulo1": [
+    "Trayectoria",
+    "Título · línea 1",
+    "2012",
+    30
+  ],
+  "5_titulo2": [
+    "Trayectoria",
+    "Título · línea 2",
+    "—2026",
+    30
+  ],
+  "5_fecha1": [
+    "Trayectoria",
+    "Fecha 1",
+    "2012",
+    24
+  ],
+  "5_hito1": [
+    "Trayectoria",
+    "Hito 1",
+    "Primeras clínicas. Un carril, pocos alumnos, una obsesión: la técnica.",
+    220
+  ],
+  "5_fecha2": [
+    "Trayectoria",
+    "Fecha 2",
+    "+10 años",
+    24
+  ],
+  "5_hito2": [
+    "Trayectoria",
+    "Hito 2",
+    "Generaciones de nadadores, de niños a competidores de aguas abiertas.",
+    220
+  ],
+  "5_fecha3": [
+    "Trayectoria",
+    "Fecha 3",
+    "2026",
+    24
+  ],
+  "5_hito3": [
+    "Trayectoria",
+    "Hito 3",
+    "No Te Claves sigue creciendo: más rutas, más agua, misma exigencia.",
+    220
+  ],
+  "3_folio": [
+    "Filosofía",
+    "Encabezado",
+    "08 — Filosofía",
+    110
+  ],
+  "3_texto": [
+    "Filosofía",
+    "Descripción",
+    "Tres palabras, en ese orden. Primero aprendes. Luego repites hasta que el cuerpo lo sabe. Después, ya no puedes dejarlo.",
+    500
+  ],
+  "3_titulo1": [
+    "Filosofía",
+    "Título · línea 1",
+    "APRENDIZAJE",
+    30
+  ],
+  "3_titulo2": [
+    "Filosofía",
+    "Título · línea 2",
+    "CONSTANCIA",
+    30
+  ],
+  "3_titulo3": [
+    "Filosofía",
+    "Título · línea 3",
+    "PASIÓN",
+    30
+  ],
+  "1_folio": [
+    "Manifiesto",
+    "Encabezado",
+    "09 — Manifiesto",
+    110
+  ],
+  "1_texto": [
+    "Manifiesto",
+    "Descripción",
+    "Aquí no importa tu edad, tu nivel ni tu historia. Importa que entres, que respires y que avances un metro más que ayer.",
+    500
+  ],
+  "1_frase": [
+    "Manifiesto",
+    "Frase",
+    "“Si el agua trata a todos por igual, en el agua todos empezamos desde el mismo lugar.”",
+    240
+  ],
+  "7_folio": [
+    "Contacto",
+    "Encabezado",
+    "10 — Entra al agua",
+    110
+  ],
+  "7_texto": [
+    "Contacto",
+    "Descripción",
+    "Estado de México · CP 55024\nClínica de natación · +10 años",
+    500
+  ],
+  "7_pie": [
+    "Contacto",
+    "Pie de página",
+    "© 2026 No Te Claves — Vive la Aventura",
+    110
+  ],
+  "7_titulo1": [
+    "Contacto",
+    "Título · línea 1",
+    "NO TE",
+    30
+  ],
+  "7_titulo2": [
+    "Contacto",
+    "Título · línea 2",
+    "CLAVES",
+    30
+  ],
+  "7_instagram": [
+    "Contacto",
+    "Instagram de la clínica",
+    "noteclaves.mx",
+    30
   ]
 }

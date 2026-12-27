@@ -201,3 +201,22 @@ img,svg,canvas{max-width:100%}
 .datos p{line-height:1.6}
 .datos a{display:inline-block;margin-top:1.5rem;padding:.9rem 1rem;background:var(--oro);color:var(--fondo);font-weight:700;text-decoration:none}
 @media(max-width:800px){.salida{grid-template-columns:1fr;width:88%}.datos dl{font-size:.95rem}}
+
+/* Navegación por prioridad */
+.barra{gap:1.2rem;padding-inline:3vw}
+.barra nav{display:flex;gap:1.1rem;align-items:center;overflow-x:auto;scrollbar-width:thin}
+.barra nav a{flex:none;font-size:.73rem;letter-spacing:.06em;padding:.8rem 0;border-bottom:2px solid transparent;opacity:.9}
+.barra nav a:first-child{color:var(--oro);font-weight:700}
+.barra nav a[aria-current]{color:white;border-color:var(--oro);opacity:1}
+.barra .marca,.barra-ig{flex:none}
+main section{scroll-margin-top:8rem}
+.cap-apertura{min-height:100svh;padding-bottom:6vh}
+@media(max-width:1420px){.barra-ig{display:none}}
+@media(max-width:1140px){
+  .barra{display:block;padding: max(.7rem,env(safe-area-inset-top)) 0 0}
+  .barra .marca{margin-left:5vw}
+  .barra nav{gap:1.3rem;padding-inline:5vw;scrollbar-width:none}
+  .barra nav::-webkit-scrollbar{display:none}
+  .barra nav a{padding:1rem 0}
+  .cap-apertura{padding-top:max(8rem,16svh)}
+}
