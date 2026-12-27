@@ -213,22 +213,45 @@ for (const m of MODELOS) {
 }
 
 
-/* ---------- EL NADADOR: espera fuera, se clava y nada con el scroll ---------- */
-const nadador = new THREE.Group();      // posición en el mundo
-const nadadorCuerpo = new THREE.Group(); // rotación del cuerpo (clavado / nado)
-nadador.add(nadadorCuerpo);
-nadador.position.set(4.9, 2.42, 3); nadadorCuerpo.rotation.y = Math.PI; // mira hacia -Z, dirección del carril
+/* ---------- EL NADADOR: espera fuera, se clava y nada con el scroll ----------
+   El GLB de Hunyuan viene en pose de clavado en diagonal (el eje del cuerpo
+   va de x=-0.20 abajo a x=+0.25 arriba, mirando hacia +Z) y con material
+   metálico, por eso se veía raro. Se corrige con grupos anidados, cada uno
+   con un solo giro, para que no se crucen los ejes:
+   rumbo (yaw, mira al carril -Z) > cuerpo (pitch, clavado/nado)
+   > balanceo (roll de crol) > alineación (endereza la diagonal del GLB). */
+const nadador = new THREE.Group();        // posición en el mundo
+const nadadorRumbo = new THREE.Group();   // yaw: frente +Z del modelo -> -Z
+const nadadorCuerpo = new THREE.Group();  // pitch: de pie -> clavado -> horizontal
+const nadadorBalanceo = new THREE.Group();// roll alrededor del eje del cuerpo
+const nadadorAlineacion = new THREE.Group();
+nadadorAlineacion.rotation.z = 0.39; // endereza la diagonal del GLB (~22°)
+nadador.add(nadadorRumbo);
+nadadorRumbo.add(nadadorCuerpo);
+nadadorCuerpo.add(nadadorBalanceo);
+nadadorBalanceo.add(nadadorAlineacion);
+nadadorRumbo.rotation.y = Math.PI;
+nadador.position.set(4.9, 2.32, 3); // de pie sobre el banco (tope y=1.44)
 scene.add(nadador);
 let nadadorListo = false;
 loader.load('assets/models/nadador.glb', (gltf) => {
   const obj = gltf.scene;
-  const caja = new THREE.Box3().setFromObject(obj);
+  obj.traverse((nodo) => {
+    if (nodo.isMesh && nodo.material) {
+      nodo.material.metalness = 0;    // venía metálico: se veía oscuro/raro
+      nodo.material.roughness = 0.6;
+    }
+  });
+  nadadorBalanceo.remove(nadadorAlineacion); // medir sin la posición del banco
+  nadadorAlineacion.add(obj);
+  nadadorAlineacion.updateMatrixWorld(true);
+  const caja = new THREE.Box3().setFromObject(nadadorAlineacion);
   const tam = caja.getSize(new THREE.Vector3());
   const centro = caja.getCenter(new THREE.Vector3());
-  const esc = 1.95 / tam.y; // GLB: alto en Y (1.09), ancho .52, fondo .21
-  obj.scale.setScalar(esc);
-  obj.position.set(-centro.x * esc, -centro.y * esc, -centro.z * esc);
-  nadadorCuerpo.add(obj);
+  const esc = 1.75 / tam.y; // ~1.75 unidades de alto ya enderezado
+  nadadorAlineacion.scale.setScalar(esc);
+  nadadorAlineacion.position.set(-centro.x * esc, -centro.y * esc, -centro.z * esc);
+  nadadorBalanceo.add(nadadorAlineacion);
   nadadorListo = true;
   console.info('[NTC] Nadador cargado');
 }, undefined, () => console.info('[NTC] Sin nadador.glb (ok)'));
@@ -279,34 +302,6 @@ const estela = new THREE.Points(geoEstela, matEstela);
 estela.frustumCulled = false;
 scene.add(estela);
 
-
-/* ---------- Monstruo marino simpático del final ---------- */
-const monstruo = new THREE.Group();
-const matMon = new THREE.MeshStandardMaterial({ color: 0x2ec4a6, roughness: 0.55 });
-const matPanza = new THREE.MeshStandardMaterial({ color: 0xd8f7e8, roughness: 0.7 });
-const cuerpoMon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 28, 22), matMon);
-cuerpoMon.scale.set(1.15, 0.95, 1.35); monstruo.add(cuerpoMon);
-const panza = new THREE.Mesh(new THREE.SphereGeometry(1.85, 24, 18), matPanza);
-panza.position.set(0, -0.75, 0.75); panza.scale.set(0.9, 0.75, 1); monstruo.add(panza);
-for (const lado of [-1, 1]) {
-  const ojoB = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  ojoB.position.set(lado * 1.05, 1.25, 2.35); monstruo.add(ojoB);
-  const pupila = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), new THREE.MeshBasicMaterial({ color: 0x10222e }));
-  pupila.position.set(lado * 1.05, 1.3, 2.82); monstruo.add(pupila);
-  const aleta = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.9, 12), matMon);
-  aleta.position.set(lado * 2.75, -0.5, 0.2); aleta.rotation.z = lado * 1.25; monstruo.add(aleta);
-  const cuerno = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 10), matOro);
-  cuerno.position.set(lado * 0.85, 2.35, 0.4); cuerno.rotation.z = -lado * 0.35; monstruo.add(cuerno);
-}
-const mandibula = new THREE.Group(); mandibula.position.set(0, -0.55, 1.35); monstruo.add(mandibula);
-const boca = new THREE.Mesh(new THREE.SphereGeometry(1.35, 24, 16), new THREE.MeshStandardMaterial({ color: 0x7a2440, roughness: 0.8 }));
-boca.scale.set(1.15, 0.55, 0.9); boca.position.set(0, 0.25, 1.15); mandibula.add(boca);
-for (let i = -3; i <= 3; i++) {
-  const diente = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  diente.position.set(i * 0.38, 0.75, 2.15); diente.rotation.x = Math.PI; mandibula.add(diente);
-}
-monstruo.visible = false;
-scene.add(monstruo);
 
 /* ---------- Sonidos WebAudio, sin archivos ---------- */
 let audioCtx = null, silenciado = false, ultimoSonido = {};
@@ -378,7 +373,8 @@ function animar() {
 
   progresoSuave += (progreso - progresoSuave) * (reducido ? 1 : 0.055);
   const p = progresoSuave;
-  const z = 12 - p * (LARGO - 24);
+  const pCamara = Math.min(p, 0.88); // al final la cámara se queda, ya no sigue
+  const z = 12 - pCamara * (LARGO - 24);
 
   /* Fases atadas al scroll:
      0.00–0.03 fuera del mar · 0.03–0.13 clavado · 0.13 splash · 0.16+ nadando */
@@ -422,55 +418,40 @@ function animar() {
 
   /* Nadador */
   if (nadadorListo) {
-    if (p < 0.16) {
-      // Arco del clavado: del banco (2.7, 2.9, 3) a la entrada al agua
+    if (p < 0.13) {
+      // Arco del clavado: del banco a la entrada al agua, sin giros extraños
       const a = clavado;
       nadador.position.set(
         mezcla(4.9, ENTRADA.x, a),
-        mezcla(2.42, -0.35, a) + Math.sin(a * Math.PI) * 1.15,
+        mezcla(2.32, -0.2, a) + Math.sin(a * Math.PI) * 0.75,
         mezcla(3, ENTRADA.z, a)
       );
-      // De pie → cabeza al frente y hacia abajo al entrar
-      nadadorCuerpo.rotation.set(Math.sin(a*Math.PI*0.5) * Math.PI * 0.58, Math.PI, 0);
+      nadadorCuerpo.rotation.x = a * a * 1.15; // cabeza al frente, ~66° al entrar
+      nadadorBalanceo.rotation.y = 0;
     } else {
-      // Nadando junto a la cámara, avanzando por el carril
+      // Nadando: entra suave a su carril junto a la cámara (sin saltos) y
+      // al final se va hacia adelante alejándose; la cámara se queda.
       const brazada = t * 2.6;
+      const entra = suave(0.13, 0.3, p);
+      const alejamiento = Math.pow(suave(0.88, 1, p), 1.35) * 38;
       nadador.position.set(
-        2.0 + Math.sin(brazada * 0.5) * 0.25,
-        -0.55 + Math.sin(brazada) * 0.16,
-        z - 9.5
+        mezcla(mezcla(ENTRADA.x, 2.0, entra), 0.4, suave(0.88, 1, p))
+          + Math.sin(brazada * 0.5) * 0.2 * entra,
+        mezcla(-0.2, -0.55, entra) + Math.sin(brazada) * 0.14 * entra,
+        mezcla(ENTRADA.z, z - 9.5, entra) - alejamiento
       );
-      nadadorCuerpo.rotation.set(
-        Math.PI / 2 + Math.sin(brazada) * 0.07,
-        Math.PI,
-        Math.sin(brazada) * 0.3 // balanceo de crol
-      );
+      nadadorCuerpo.rotation.x = mezcla(1.15, Math.PI / 2, entra)
+        + Math.sin(brazada) * 0.05 * entra;
+      nadadorBalanceo.rotation.y = Math.sin(brazada) * 0.28 * entra; // crol
     }
+    nadador.scale.setScalar(1);
   }
-
-
-  /* Final: el monstruo se lo come de un bocado caricaturesco */
-  const final = suave(0.90, 1.0, p);
-  monstruo.visible = p > 0.86;
-  if (monstruo.visible) {
-    const zFinal = 12 - 0.985 * (LARGO - 24);
-    monstruo.position.set(2.0, -0.4 + Math.sin(t * 1.6) * 0.18, zFinal - 13);
-    monstruo.rotation.y = Math.sin(t * 0.8) * 0.08;
-    mandibula.rotation.x = Math.sin(final * Math.PI) * 0.85; // abre y cierra
-    if (final > 0.55 && nadadorListo) {
-      const come = suave(0.55, 0.92, final);
-      nadador.position.lerp(new THREE.Vector3(2.0, -0.35, zFinal - 10.2), come);
-      nadador.scale.setScalar(Math.max(0.001, 1 - come));
-      nadadorCuerpo.rotation.z += come * 2.5;
-    } else nadador.scale.setScalar(1);
-  } else nadador.scale.setScalar(1);
 
   /* Sonidos por fase, solo si ya hubo toque/click */
   if (audioCtx && !silenciado) {
     if (faseAnterior < 0.05 && p >= 0.05) sonar('grito', () => tono(900, 350, 0.9, 'sawtooth', 0.06));
     if (faseAnterior < 0.125 && p >= 0.125) sonar('splash', () => ruido(0.7, 0.25, 900));
-    if (p > 0.2 && p < 0.88 && Math.random() < 0.012) sonar('burbuja', () => tono(500 + Math.random() * 500, 900, 0.18, 'sine', 0.035));
-    if (faseAnterior < 0.965 && p >= 0.965) sonar('bocado', () => { ruido(0.25, 0.3, 500); tono(180, 60, 0.35, 'square', 0.08); });
+    if (p > 0.2 && p < 0.98 && Math.random() < 0.012) sonar('burbuja', () => tono(500 + Math.random() * 500, 900, 0.18, 'sine', 0.035));
   }
   faseAnterior = p;
 
