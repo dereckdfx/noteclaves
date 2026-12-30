@@ -97,3 +97,39 @@
     if (item && !item.open) expand(item);
   }, {passive:true});
 })();
+
+(() => {
+  const viewer = document.querySelector('#visor-ntc');
+  if (!viewer) return;
+  const photos = [...document.querySelectorAll('.profesores button, .galeria-ntc button')];
+  const image = viewer.querySelector('img');
+  const [previous, next, close] = viewer.querySelectorAll('button');
+  let index;
+  function show(position) {
+    index = (position + photos.length) % photos.length;
+    const source = photos[index].querySelector('img');
+    viewer.classList.toggle('panorama-ntc', photos[index].classList.contains('panorama-ntc'));
+    image.src = source.src;
+    image.alt = source.alt;
+    viewer.querySelector('span').textContent = (index + 1) + ' / ' + photos.length;
+  }
+  photos.forEach((button, i) => button.addEventListener('click', () => {
+    show(i);
+    viewer.showModal();
+  }));
+  previous.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+  close.onclick = () => viewer.close();
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+  let start;
+  image.addEventListener('touchstart', e => { start = e.touches.length === 1 ? e.touches[0] : null; });
+  image.addEventListener('touchend', e => {
+    if (!start || e.touches.length) return;
+    const finger = e.changedTouches[0];
+    const dx = finger.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(45, Math.abs(finger.clientY - start.clientY))) show(index - Math.sign(dx));
+  });
+})();
