@@ -10,6 +10,10 @@
     targets.forEach((section, i) => {
       if (section.getBoundingClientRect().top <= line) index = i;
     });
+    // En dos columnas, los dos enlaces llegan a la misma altura.
+    if (targets[index]?.id === 'plan' &&
+        targets[index].offsetTop === targets[index - 1].offsetTop &&
+        location.hash !== '#plan') index--;
     if (index === active) return;
     active = index;
     links.forEach(link => link.removeAttribute('aria-current'));
@@ -26,6 +30,7 @@
   addEventListener('scroll', schedule, {passive:true});
   addEventListener('resize', schedule);
   addEventListener('load', schedule);
+  addEventListener('hashchange', schedule);
   update();
 })();
 
@@ -59,4 +64,36 @@
   document.addEventListener('pointerdown', startOnInteraction);
   document.addEventListener('keydown', startOnInteraction);
   audio.play().catch(() => { waitingForGesture = true; });
+})();
+
+(() => {
+  const group = document.querySelector('.perfiles');
+  if (!group) return;
+  const profiles = [...group.querySelectorAll('details')];
+  function expand(profile) {
+    profiles.forEach(item => { item.open = item === profile; });
+  }
+  let preview;
+  group.addEventListener('pointerover', event => {
+    const item = event.target.closest('details');
+    if (event.pointerType !== 'mouse' || !item || item.open) return;
+    preview = item;
+    expand(item);
+  });
+  group.addEventListener('pointerleave', () => {
+    if (preview && !preview.contains(document.activeElement)) preview.open = false;
+    preview = null;
+  });
+  group.addEventListener('click', event => {
+    if (preview && event.target.closest('summary')?.parentElement === preview) {
+      event.preventDefault(); // Fijar el perfil que ya se abrió al pasar el cursor.
+    }
+    preview = null;
+  });
+  group.addEventListener('touchmove', event => {
+    if (event.touches.length !== 1) return;
+    const finger = event.touches[0];
+    const item = document.elementFromPoint(finger.clientX, finger.clientY)?.closest('.perfiles details');
+    if (item && !item.open) expand(item);
+  }, {passive:true});
 })();
