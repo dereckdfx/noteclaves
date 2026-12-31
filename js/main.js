@@ -8,9 +8,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const intro = document.querySelector('#intro');
 const mostrarPagina = () => intro.classList.add('lista');
 const canvas = document.getElementById('escena');
-const esMovil = matchMedia('(max-width: 760px)').matches || 'ontouchstart' in window;
+const esMovil = matchMedia('(max-width: 760px)').matches || 'ontouchstart' in window || navigator.connection?.effectiveType === '3g';
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPreference: esMovil ? 'low-power' : 'default' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.15 : 1.5));
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x3a2140);
@@ -226,7 +226,7 @@ scene.add(nadador);
 const relleno = new THREE.PointLight(0xe0f5ff, 14, 6);
 scene.add(relleno);
 const fase = { value: 0 }, impulso = { value: 0 };
-let primerCuadro = false;
+let primerCuadro = false, modeloListo = false;
 const avance = document.querySelector('#intro progress');
 loader.load(esMovil ? '/assets/models/nadador-movil.glb' : '/assets/models/nadador.glb', ({ scene: modelo }) => {
   modelo.traverse(nodo => {
@@ -257,7 +257,7 @@ loader.load(esMovil ? '/assets/models/nadador-movil.glb' : '/assets/models/nadad
     };
   });
   cuerpo.add(modelo);
-  primerCuadro = true;
+  modeloListo = primerCuadro = true;
 }, evento => {
   if (evento.total) avance.value = evento.loaded / evento.total;
 }, mostrarPagina);
@@ -378,7 +378,9 @@ let tramos = [];
 function redimensionar() {
   medirScroll();
   tramos = derechas.map(seccion => [seccion.offsetTop, seccion.offsetTop + seccion.offsetHeight]);
-  renderer.setSize(innerWidth, innerHeight);
+  if (canvas.width === Math.floor(innerWidth * renderer.getPixelRatio()) &&
+      canvas.height === Math.floor(innerHeight * renderer.getPixelRatio())) return;
+  renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
@@ -390,7 +392,7 @@ const reloj = new THREE.Clock();
 let ultimo = -100;
 function animar(ahora = 0) {
   requestAnimationFrame(animar);
-  if (document.hidden || (!primerCuadro && !intro.classList.contains('lista'))) return;
+  if (document.hidden || !modeloListo) return;
   if (ahora - ultimo < (esMovil ? 32 : 16)) return;
   ultimo = ahora;
   const dt = Math.min(reloj.getDelta(), 0.1);
@@ -518,7 +520,8 @@ function animar(ahora = 0) {
   if (primerCuadro) {
     primerCuadro = false;
     mostrarPagina();
-    cargarAccesorios();
+    if (scrollY > 0) cargarAccesorios();
+    else addEventListener('scroll', cargarAccesorios, {once:true, passive:true});
   }
 }
 animar();

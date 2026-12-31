@@ -166,13 +166,12 @@ img,svg,canvas{max-width:100%}
   .rutas li{gap:.7rem}
   .cap-apertura .entrada{margin-top:clamp(9rem,30svh,21rem)}
 }
-#intro:not([hidden]){position:fixed;inset:0;z-index:100;background:var(--fondo);
-  display:grid;place-content:center;justify-items:center;gap:1rem;
-  transition:opacity .4s,visibility .4s}
-#intro.lista{opacity:0;visibility:hidden;pointer-events:none}
-#intro .marca{font-size:clamp(1.6rem,6vw,3rem)}
-#intro small{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase}
-#intro progress{width:100%;height:3px;accent-color:var(--oro);margin-top:1rem}
+/* Indicador de carga sin cubrir el contenido ni bloquear la navegación. */
+#intro:not([hidden]){position:fixed;bottom:0;left:0;width:100%;z-index:10;
+  pointer-events:none;transition:opacity .25s,visibility .25s}
+#intro.lista{opacity:0;visibility:hidden}
+#intro .marca,#intro small{display:none}
+#intro progress{display:block;width:100%;height:3px;border:0;accent-color:var(--azul)}
 @media(prefers-reduced-motion:reduce){#intro:not([hidden]){transition:none}}
 
 /* Experiencias NTC */

@@ -49,15 +49,16 @@
       !window.WebGLRenderingContext) return;
   document.body.classList.add('con-escena');
   intro.hidden = false;
-  const listo = () => intro.classList.add('lista');
-  setTimeout(listo, 1600);
-  for (const type of ['pointerdown','keydown','wheel','scroll']) {
-    addEventListener(type, listo, {once:true,passive:true});
-  }
-  import('./main.js').catch(() => {
+  // Dejar que el navegador pinte la portada antes de inicializar WebGL.
+  const loadScene = () => import('./main.js').catch(() => {
     document.body.classList.remove('con-escena');
-    listo();
+    intro.hidden = true;
   });
+  requestAnimationFrame(() => {
+    if ('requestIdleCallback' in window) requestIdleCallback(loadScene, {timeout: 500});
+    else setTimeout(loadScene, 0);
+  });
+  setTimeout(() => intro.classList.add('lista'), 4000);
 })();
 
 (() => {
@@ -146,7 +147,15 @@
     index = (position + photos.length) % photos.length;
     const source = photos[index].querySelector('img');
     viewer.classList.toggle('panorama-ntc', photos[index].classList.contains('panorama-ntc'));
-    image.src = source.src;
+    // Reutilizar la miniatura mientras se descarga la ampliación.
+    image.src = source.currentSrc || source.src;
+    if (image.src !== source.src) {
+      const full = new Image();
+      full.onload = () => {
+        if (viewer.open && photos[index].contains(source)) image.src = full.src;
+      };
+      full.src = source.src;
+    }
     image.alt = source.alt;
     viewer.querySelector('span').textContent = (index + 1) + ' / ' + photos.length;
   }
@@ -172,13 +181,4 @@
 })();
 
 import {newYear} from './new-year.js';
-const splash = document.querySelector('#intro');
-const celebrate = () => newYear(document.querySelector('.barra'));
-if (splash && !splash.hidden && !splash.classList.contains('lista')) {
-  const observer = new MutationObserver(() => {
-    if (!splash.classList.contains('lista')) return;
-    observer.disconnect();
-    celebrate();
-  });
-  observer.observe(splash, {attributes:true, attributeFilter:['class']});
-} else celebrate();
+newYear(document.querySelector('.barra'));

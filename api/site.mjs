@@ -46,18 +46,29 @@ export default async function site(req, res) {
   res.setHeader('Content-Type','text/html; charset=utf-8');
   if (!allowed) return res.end(challenge(template,sitekey));
   if (query.panel === '1') return res.end(admin);
-  let content;
-  if (ready) {
-    try {
-      const response = await fetch(url + '/rest/v1/ntc_site?id=eq.1&select=content', {
-        headers: { apikey: key }, signal: AbortSignal.timeout(3000)
-      });
-      if (!response.ok) throw Error('Supabase ' + response.status);
-      content = (await response.json())[0]?.content;
-    } catch (error) {
-      console.warn('NTC muestra el contenido original', error.message);
-    }
+  res.end(ready ? await publicPage() : render(template, fields, {}));
+}
+
+// Solo la portada pública, después de verificar cada solicitud. Nunca el panel ni cookies.
+let cachedHTML, expires = 0, pending;
+async function publicPage() {
+  if (Date.now() < expires) return cachedHTML;
+  if (!pending) pending = refresh().finally(() => { pending = undefined; });
+  return pending;
+}
+
+async function refresh() {
+  try {
+    const response = await fetch(url + '/rest/v1/ntc_site?id=eq.1&select=content', {
+      headers: { apikey: key }, signal: AbortSignal.timeout(3000)
+    });
+    if (!response.ok) throw Error('Supabase ' + response.status);
+    const content = (await response.json())[0]?.content;
+    cachedHTML = render(template, fields, content);
+    expires = Date.now() + 15000;
+    return cachedHTML;
+  } catch (error) {
+    console.warn('NTC muestra el contenido original', error.message);
+    return render(template, fields, {});
   }
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(render(template, fields, content));
 }

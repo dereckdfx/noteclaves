@@ -39,19 +39,21 @@ await build({
 for (const path of new Set([...template.matchAll(/assets\/(?:images|experiencias)\/[\w-]+\.jpg/g)].map(m => m[0]))) {
   const photo = sharp(path).rotate();
   await photo.clone().jpeg({quality:91}).toFile('dist/'+path);
-  for (const width of [400,800]) {
-    await photo.clone().resize({width,withoutEnlargement:true}).webp({quality:81})
-      .toFile('dist/'+path.replace('.jpg','-'+width+'.webp'));
+  for (const width of [320,400,600,800,1080]) {
+    const variant = path.replace('.jpg','-'+width+'.webp');
+    if (!template.includes(variant+' ')) continue;
+    await photo.clone().resize({width,withoutEnlargement:true})
+      .webp({quality:width <= 600 ? 74 : 78}).toFile('dist/'+variant);
   }
 }
 
 // Se conserva la geometría del clavado y se ajusta el tamaño de las texturas para cada pantalla.
 const io = new NodeIO();
-for (const [file, size] of [['nadador',2048],['nadador-movil',1024]]) {
+for (const [file, size] of [['nadador',1536],['nadador-movil',768]]) {
   const doc = await io.read('assets/models/nadador.glb');
   for (const texture of doc.getRoot().listTextures()) {
     const data = await sharp(texture.getImage()).resize(size,size,{fit:'inside',withoutEnlargement:true})
-      .jpeg({quality:85}).toBuffer();
+      .jpeg({quality:80}).toBuffer();
     texture.setImage(data).setMimeType('image/jpeg');
   }
   await io.write('dist/assets/models/'+file+'.glb',doc);
