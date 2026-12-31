@@ -2,9 +2,17 @@
   const nav = document.querySelector('.barra nav');
   const links = [...nav.querySelectorAll('a')];
   const targets = links.map(link => document.querySelector(link.hash));
+  const progress = document.querySelector('.progreso');
+  const depth = document.querySelector('.profundidad');
+  const bar = document.querySelector('#progresoBarra');
+  const meters = document.querySelector('#metros');
+  progress.hidden = depth.hidden = false;
   let active, pending = false;
   function update() {
     pending = false;
+    const ratio = Math.min(1, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    bar.style.transform = 'scaleY(' + ratio + ')';
+    meters.textContent = Math.round(ratio * 400);
     const line = Math.max(nav.getBoundingClientRect().bottom + 10, innerHeight * .32);
     let index = -1;
     targets.forEach((section, i) => {
@@ -35,35 +43,64 @@
 })();
 
 (() => {
-  const audio = new Audio('/assets/audio/762A204A-C135-460C-964D-CB3F8E6C21DE-Radiohead%20-%20Creep.mp3');
+  const intro = document.querySelector('#intro');
+  const ahorro = navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType);
+  if (ahorro || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.WebGLRenderingContext) return;
+  document.body.classList.add('con-escena');
+  intro.hidden = false;
+  const listo = () => intro.classList.add('lista');
+  setTimeout(listo, 1600);
+  for (const type of ['pointerdown','keydown','wheel','scroll']) {
+    addEventListener(type, listo, {once:true,passive:true});
+  }
+  import('./main.js').catch(() => {
+    document.body.classList.remove('con-escena');
+    listo();
+  });
+})();
+
+(() => {
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.src = '/assets/audio/762A204A-C135-460C-964D-CB3F8E6C21DE-Radiohead%20-%20Creep.mp3';
   audio.loop = true;
-  audio.preload = 'auto';
   audio.volume = 0.25;
-  let waitingForGesture = false;
-
-  if ('mediaSession' in navigator) {
-    if ('MediaMetadata' in window) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'Creep',
-        artist: 'Radiohead',
-        artwork: [{ src: new URL('/assets/images/favicon.svg', location.href).href, type: 'image/svg+xml' }]
-      });
-    }
-    navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
-    navigator.mediaSession.setActionHandler('pause', () => {
-      waitingForGesture = false;
-      audio.pause();
+  const toggle = document.createElement('button');
+  toggle.className = 'sonido';
+  toggle.type = 'button';
+  document.querySelector('.barra').append(toggle);
+  let waiting = !navigator.connection?.saveData;
+  function update() {
+    toggle.textContent = audio.paused ? 'Activar sonido' : 'Silenciar';
+    toggle.setAttribute('aria-label', (audio.paused ? 'Activar' : 'Silenciar') + ' música y efectos');
+    dispatchEvent(new CustomEvent('ntc-audio', {detail: !audio.paused}));
+  }
+  function play() {
+    waiting = false;
+    audio.play().catch(update);
+  }
+  function pause() {
+    waiting = false;
+    audio.pause();
+    update();
+  }
+  toggle.addEventListener('click', () => audio.paused ? play() : pause());
+  audio.addEventListener('play', update);
+  audio.addEventListener('pause', update);
+  update();
+  if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title:'Creep', artist:'Radiohead',
+      artwork:[{src:'/assets/images/ntc-180.png', type:'image/png', sizes:'180x180'}]
     });
+    navigator.mediaSession.setActionHandler('play', play);
+    navigator.mediaSession.setActionHandler('pause', pause);
   }
-
-  function startOnInteraction() {
-    if (!waitingForGesture) return;
-    waitingForGesture = false;
-    audio.play().catch(() => { waitingForGesture = true; });
-  }
-  document.addEventListener('pointerdown', startOnInteraction);
-  document.addEventListener('keydown', startOnInteraction);
-  audio.play().catch(() => { waitingForGesture = true; });
+  // En conexiones normales conserva el inicio al interactuar sin precargar el MP3.
+  document.addEventListener('click', event => {
+    if (waiting && event.target !== toggle && !event.target.closest('a[target],footer')) play();
+  });
 })();
 
 (() => {

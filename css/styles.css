@@ -1,3 +1,8 @@
+@import '@fontsource/archivo/latin-900.css';
+@import '@fontsource/archivo/latin-900-italic.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-700.css';
 /* NO TE CLAVES — editorial acuático. Sin tarjetas, sin bento, sin glass. */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -102,9 +107,9 @@ footer{margin-top:5rem;font-size:.78rem;letter-spacing:.24em;text-transform:uppe
 
 /* Móvil primero: legible, sin overflow, scroll táctil suave */
 html,body{max-width:100%;overflow-x:clip}
-body{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y;overscroll-behavior-y:none}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:auto;overscroll-behavior-y:none}
 img,svg,canvas{max-width:100%}
-#escena{touch-action:none}
+#escena{pointer-events:none}
 .barra{padding-top:max(1rem,env(safe-area-inset-top))}
 @media(max-width:760px){
   .barra{gap:1rem;padding:.85rem 1rem}
@@ -304,3 +309,78 @@ body:has(#visor-ntc[open]){overflow:hidden}
 #visor-ntc button{min-width:44px;min-height:44px;background:#0c354b;border-radius:.4rem;font-size:1.4rem}
 #visor-ntc button:last-child{margin-left:auto;padding-inline:.8rem;font-size:1rem;color:var(--oro)}
 .club .profesores img{object-position:center top}
+
+/* Navegación táctil, teclado y modo sin WebGL. */
+.saltar{position:fixed;left:1rem;top:-12rem;z-index:101;background:var(--oro);color:var(--fondo);padding:1rem}
+.saltar:focus{top:max(1rem,env(safe-area-inset-top))}
+:focus-visible{outline:3px solid #80e6ff;outline-offset:3px}
+main:focus{outline:none}
+.barra nav{overscroll-behavior-inline:contain;touch-action:pan-x pan-y pinch-zoom}
+.barra nav a{min-height:44px;display:flex;align-items:center}
+.barra nav a:focus-visible{outline-offset:-3px}
+.progreso,.profundidad{pointer-events:none}
+.progreso i{height:100%;transform-origin:top}
+.capitulo,.club,.salida,.barra,footer{overflow-wrap:anywhere}
+.capitulo>*,.club>*,.rutas li>*,.salida>*,.opciones>*{min-width:0}
+#escena{background:radial-gradient(ellipse at 80% 45%,#106789,transparent 60%),linear-gradient(#122334,#04121f)}
+body:not(.con-escena) .cap-apertura .entrada{margin-top:2rem}
+.sonido{flex:none;min-width:8rem;
+  border:1px solid var(--oro);background:var(--fondo);color:var(--oro);font:700 .85rem 'Space Grotesk',sans-serif;
+  min-height:44px;padding:.6rem 1rem;border-radius:2rem;cursor:pointer}
+#visor-ntc img{max-height:min(74dvh,calc(100dvh - 90px))}
+#visor-ntc div{padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+footer{width:100%;max-width:60rem;margin-top:3rem;border-top:1px solid var(--linea);padding:1.25rem 0 4rem;
+  opacity:1;letter-spacing:.04em;text-transform:none;color:#c4dce9;line-height:1.6}
+footer nav,.legal main nav{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;justify-content:center}
+footer nav a,.legal main nav a{display:inline-flex;align-items:center;min-height:44px;color:#80e6ff;
+  text-underline-offset:.24em;font-size:.95rem;letter-spacing:0}
+footer p{margin-top:1rem}
+.legal{max-width:51rem;margin:auto;padding:0 max(6vw,env(safe-area-inset-left)) max(1.5rem,env(safe-area-inset-bottom));
+  box-sizing:content-box;font-size:clamp(1rem,1vw + .5rem,1.15rem);line-height:1.72;overflow-wrap:anywhere}
+.legal header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem 0;
+  border-bottom:1px solid var(--linea);margin-bottom:clamp(2.5rem,7vw,5rem);font-size:.9rem;flex-wrap:wrap}
+.legal h1,.legal h2{font-family:Archivo,sans-serif;line-height:1.09;font-weight:900}
+.legal h1{font-size:clamp(2.3rem,6vw,4.8rem);letter-spacing:-.05em;margin:.75rem 0 2rem}
+.legal h2{margin:2.6rem 0 1rem;font-size:clamp(1.4rem,3vw,2rem);scroll-margin-top:2rem}
+.legal main nav,.legal footer nav{justify-content:flex-start}
+.legal main nav{margin:1.5rem 0;border-block:1px solid var(--linea);padding:.6rem 0}
+.legal main a,.legal header a:not(.marca){color:#80e6ff;text-underline-offset:.2em}
+.legal p,.legal li{margin-bottom:1rem}
+.legal ol{padding-left:1.5em}
+.legal li::marker{color:var(--oro);font-weight:bold}
+@media(max-width:760px){
+  .grano{display:none}
+  .cap-apertura .entrada{margin-top:clamp(6rem,26svh,16rem)}
+  .cap-apertura{padding-bottom:5rem}
+  .cap-apertura .baja{margin-top:2rem}
+  .capitulo{padding-inline:max(6vw,env(safe-area-inset-left)) max(5vw,env(safe-area-inset-right))}
+  .capitulo:not(.cap-apertura){padding-block:clamp(4rem,10svh,7rem)}
+  .club{grid-template-columns:minmax(0,1fr)}
+  .opciones{min-width:0}
+  .palabras span{font-size:10.5vw}
+  .cierre-links a{font-size:clamp(.75rem,3.35vw,.9rem);padding:1rem .5rem;letter-spacing:.05em}
+  .rutas h3{font-size:clamp(.95rem,4.85vw,1.35rem)}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .barra .marca{display:none}
+  .barra{padding-top:env(safe-area-inset-top)}
+  .barra nav{padding-inline:max(5vw,env(safe-area-inset-left)) max(5vw,env(safe-area-inset-right))}
+  .cap-apertura{padding-top:5rem}
+  .titular{font-size:min(10vw,17svh)}
+  .cap-apertura .entrada{margin-top:2rem}
+  main section{scroll-margin-top:4rem}
+}
+
+@media(max-width:1140px){
+  .barra{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0;padding-top:max(.25rem,env(safe-area-inset-top))}
+  .barra nav{order:3;width:100%}
+  .barra nav a{padding:.8rem 0}
+  .sonido{margin-right:max(5vw,env(safe-area-inset-right));min-width:7rem;padding:.45rem .7rem;font-size:.8rem}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .barra{flex-wrap:nowrap;padding-top:env(safe-area-inset-top)}
+  .barra nav{order:0;width:auto;padding-right:1rem}
+  .sonido{font-size:.75rem;margin-right:max(.5rem,env(safe-area-inset-right));min-width:6.7rem}
+}
+.privacidad-contacto{display:inline-flex;min-height:44px;align-items:center;color:#80e6ff;text-underline-offset:.25em;margin-top:1rem}
+.privacidad-contacto+.cierre-links{margin-top:1.25rem}

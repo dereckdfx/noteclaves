@@ -85,7 +85,7 @@ async function load() {
     openEditor({content:{}});
     return;
   }
-  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.1/+esm');
+  const {createClient} = await import('@supabase/supabase-js');
   client = createClient(url, key, {auth:{persistSession:false, detectSessionInUrl:false}});
   notice('');
   $('login').hidden = false;
@@ -123,10 +123,13 @@ function verify() {
 $('preview').onclick = () => {
   if (!verify()) return;
   const frame = document.querySelector('iframe');
-  frame.srcdoc = render(template, fields, draft)
-    .replace('<head>', '<head><base href="/">')
-    .replace('<div id="intro"', '<div id="intro" class="lista"')
-    .replace('<script type="importmap">', '<script>document.querySelector(\'[data-cap="' + Object.keys(fields).find(key => fields[key][0] === sections[current]).split('_')[0] + '"]\').scrollIntoView({behavior:"instant",block:"center"})</script><script type="importmap">');
+  const section = Object.keys(fields).find(key => fields[key][0] === sections[current]).split('_')[0];
+  frame.onload = () => {
+    frame.contentDocument?.querySelector('[data-cap="' + section + '"]')
+      ?.scrollIntoView({behavior:'instant',block:'center'});
+  };
+  // La vista previa es estática. No reproduce audio ni ejecuta scripts del sitio.
+  frame.srcdoc = render(template, fields, draft).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   $('viewer').showModal();
 };
 $('close').onclick = () => $('viewer').close();

@@ -1,12 +1,122 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/api/site" },
-    { "source": "/index.html", "destination": "/api/site" },
-    { "source": "/admin", "destination": "/admin/index.html" }
+    {
+      "source": "/",
+      "destination": "/api/site"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/site"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    }
   ],
-  "functions": { "api/site.mjs": { "includeFiles": "admin/{fields.json,template.html}" } },
-  "headers": [{ "source": "/admin(.*)", "headers": [
-    { "key": "X-Frame-Options", "value": "DENY" },
-    { "key": "X-Robots-Tag", "value": "noindex" }
-  ] }]
+  "functions": {
+    "api/site.mjs": {
+      "includeFiles": "admin/{fields.json,template.html}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co; object-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "TDM-Reservation",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(audio|models|experiencias)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/assets/images/((?!ntc-social\\.jpg$).*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "/((?!robots\\.txt$).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|anthropic-ai|Claude-Web|CCBot|Bytespider|PerplexityBot|Perplexity-User|Amazonbot|Applebot-Extended|Google-Extended|Google-CloudVertexBot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|cohere-ai|Diffbot|ImagesiftBot|YouBot|AI2Bot|AI2Bot-Dolma|Timpibot|PetalBot|omgili|Scrapy|DataForSeoBot|meta-externalagent|meta-externalfetcher|facebookbot).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
 }

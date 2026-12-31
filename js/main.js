@@ -5,10 +5,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const intro = document.querySelector('#intro');
+const mostrarPagina = () => intro.classList.add('lista');
 const canvas = document.getElementById('escena');
 const esMovil = matchMedia('(max-width: 760px)').matches || 'ontouchstart' in window;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.5 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPreference: esMovil ? 'low-power' : 'default' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, esMovil ? 1.25 : 1.75));
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x3a2140);
@@ -189,6 +191,7 @@ const MODELOS = [
 ];
 function cargarAccesorios() {
   for (const m of MODELOS) {
+    if (!NTC_MODELS.includes(m.archivo)) continue;
     loader.load(m.archivo, (gltf) => {
       const obj = gltf.scene;
       // Normaliza: centra y escala a ~4 unidades de alto, sea cual sea el GLB
@@ -225,7 +228,7 @@ scene.add(relleno);
 const fase = { value: 0 }, impulso = { value: 0 };
 let primerCuadro = false;
 const avance = document.querySelector('#intro progress');
-loader.load('assets/models/nadador.glb', ({ scene: modelo }) => {
+loader.load(esMovil ? '/assets/models/nadador-movil.glb' : '/assets/models/nadador.glb', ({ scene: modelo }) => {
   modelo.traverse(nodo => {
     if (!nodo.isMesh) return;
     const geo = nodo.geometry;
@@ -318,18 +321,17 @@ for (const material of [matEstela, matSplash, burbujas.material]) {
 
 
 /* ---------- Sonidos WebAudio, sin archivos ---------- */
-let audioCtx = null, silenciado = false, ultimoSonido = {};
-const btnSonido = document.createElement('button');
-btnSonido.textContent = '🔊 Sonido';
-btnSonido.setAttribute('aria-label', 'Activar o silenciar sonido');
-btnSonido.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:50;background:#04121f;color:#f2b63c;border:1px solid #f2b63c;padding:.55rem .9rem;border-radius:999px;font:600 .85rem system-ui;cursor:pointer';
-document.body.appendChild(btnSonido);
-function iniciarAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-}
-btnSonido.addEventListener('click', () => { iniciarAudio(); silenciado = !silenciado; btnSonido.textContent = silenciado ? '🔇 Silencio' : '🔊 Sonido'; });
-addEventListener('pointerdown', iniciarAudio, { once: true });
+let audioCtx = null, silenciado = true, ultimoSonido = {};
+addEventListener('ntc-audio', ({ detail }) => {
+  silenciado = !detail;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  if (silenciado) audioCtx?.suspend();
+  else {
+    audioCtx ??= new Context();
+    audioCtx.resume();
+  }
+});
 function tono(f0, f1, dur, tipo, vol) {
   if (!audioCtx || silenciado) return;
   const o = audioCtx.createOscillator(), g = audioCtx.createGain(), ahora = audioCtx.currentTime;
@@ -366,9 +368,9 @@ function medirScroll() {
 addEventListener('scroll', medirScroll, { passive: true });
 medirScroll();
 
-const barra = document.getElementById('progresoBarra');
 
-const metros = document.getElementById('metros');
+
+
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const derechas = [...document.querySelectorAll('.cap-derecha')];
@@ -385,9 +387,12 @@ new ResizeObserver(redimensionar).observe(document.querySelector('main'));
 redimensionar();
 
 const reloj = new THREE.Clock();
-function animar() {
+let ultimo = -100;
+function animar(ahora = 0) {
   requestAnimationFrame(animar);
   if (document.hidden || (!primerCuadro && !intro.classList.contains('lista'))) return;
+  if (ahora - ultimo < (esMovil ? 32 : 16)) return;
+  ultimo = ahora;
   const dt = Math.min(reloj.getDelta(), 0.1);
   const t = reducido ? 0 : reloj.elapsedTime;
 
@@ -508,10 +513,8 @@ function animar() {
     f.rotation.y += 0.0025;
   }
 
-  if (barra) barra.style.height = (progresoSuave * 100).toFixed(1) + '%';
-  if (metros) metros.textContent = Math.round(progresoSuave * 400);
-
   renderer.render(scene, camera);
+  canvas.classList.add("visible");
   if (primerCuadro) {
     primerCuadro = false;
     mostrarPagina();

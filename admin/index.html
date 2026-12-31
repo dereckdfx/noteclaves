@@ -7,14 +7,14 @@
 <title>Editor · No Te Claves</title>
 <link rel="icon" href="/assets/images/favicon.svg">
 <link rel="stylesheet" href="/admin/editor.css">
-<script type="module" src="/admin/editor.mjs"></script>
+<script type="module" src="/admin/editor.js"></script>
 </head>
 <body>
 <header><a href="/">NO TE <strong>CLAVES</strong></a><span>Panel del coach</span><button id="exit" hidden>Salir</button></header>
 <main>
 <p id="status" role="status">Conectando…</p>
 <form id="login" hidden>
-  <small>Acceso privado</small><h1>Iniciar sesión</h1>
+  <small>Acceso privado</small><p><a href="/privacidad.html">Aviso de privacidad</a></p><h1>Iniciar sesión</h1>
   <label>Correo electrónico<input name="email" type="email" autocomplete="username" required></label>
   <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
   <button class="primary">Entrar al panel</button>
@@ -29,5 +29,5 @@
   <footer><span id="changes"></span><button id="undo">Descartar</button><button id="preview">Vista previa</button><button id="publish" class="primary" disabled>Publicar</button></footer>
 </section>
 </main>
-<dialog id="viewer"><div class="top"><b>Vista previa</b><button id="close">Cerrar ×</button></div><iframe title="Sitio con cambios sin publicar" sandbox="allow-scripts allow-same-origin"></iframe></dialog>
+<dialog id="viewer"><div class="top"><b>Vista previa</b><button id="close">Cerrar ×</button></div><iframe title="Sitio con cambios sin publicar" sandbox="allow-same-origin"></iframe></dialog>
 </body></html>

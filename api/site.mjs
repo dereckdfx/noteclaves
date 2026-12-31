@@ -9,7 +9,13 @@ const ready = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) && key?.startsWith
 
 export default async function site(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (!['GET','HEAD'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, HEAD');
+    res.statusCode = 405;
+    return res.end();
+  }
   if (req.query?.config === '1') {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return res.json(ready ? { url, key } : {});
   }
   let content;

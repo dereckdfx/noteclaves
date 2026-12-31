@@ -49,3 +49,11 @@ iframe{width:100%;height:calc(100% - 64px);border:0;background:var(--deep)}
   main{padding-inline:4vw;padding-bottom:160px}
   .top a{font-size:12px}
 }
+form a{color:#075574}
+.layout>*{min-width:0}
+@media(max-width:420px){
+  .top{flex-wrap:wrap;gap:4px;margin-bottom:12px}
+  .top h1{margin:0}
+  footer button{font-size:12px}
+  dialog .top{margin:0}
+}

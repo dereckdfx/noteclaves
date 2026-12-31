@@ -1,2 +1,5 @@
 /index.html
 /supabase/
+/tests/
+/dist/
+/node_modules/
