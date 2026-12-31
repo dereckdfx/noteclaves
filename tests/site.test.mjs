@@ -11,7 +11,12 @@ const template = read('admin/template.html');
 const config = JSON.parse(read('vercel.json'));
 
 test('La portada estática coincide con el contenido inicial y escapa texto del editor', () => {
-  assert.equal(render(template,fields,{}),read('index.html'));
+  assert.equal(render(template,fields,{}),read('dist/index.html'));
+  assert.ok(read('index.html').includes('0;url=https://noteclaves.vercel.app/'));
+  assert.ok(!read('index.html').includes('galeria-ntc'));
+  for (const folder of ['admin','api','assets','server','js','css','supabase']) {
+    assert.ok(read('_config.yml').includes('  - '+folder+'\n'));
+  }
   const page=render(template,fields,{'0_titulo1':'<b>NTC</b>','4_instagram':'nombre con espacios'});
   assert.ok(page.includes('&lt;b&gt;NTC&lt;/b&gt;'));
   assert.ok(!page.includes('nombre con espacios'));

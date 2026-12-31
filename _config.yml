@@ -1,0 +1,19 @@
+# GitHub Pages solo sirve el enlace al alojamiento protegido.
+exclude:
+  - admin
+  - api
+  - assets
+  - css
+  - js
+  - server
+  - supabase
+  - tests
+  - build.mjs
+  - package.json
+  - package-lock.json
+  - vercel.json
+  - google5b982c0d0e6ffb2e.html
+  - privacidad.html
+  - terminos.html
+  - robots.txt
+  - sitemap.xml

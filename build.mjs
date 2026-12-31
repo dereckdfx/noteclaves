@@ -7,11 +7,6 @@ import { render } from './admin/render.mjs';
 const template = await readFile('admin/template.html', 'utf8');
 const fields = JSON.parse(await readFile('admin/fields.json', 'utf8'));
 const home = render(template, fields, {});
-if (process.argv.includes('--index')) {
-  await writeFile('index.html', home);
-  process.exit(0);
-}
-
 await rm('dist', {recursive:true, force:true});
 for (const dir of ['admin','assets/models','assets/images','assets/experiencias','fonts','js','css']) {
   await mkdir('dist/' + dir, {recursive:true});
