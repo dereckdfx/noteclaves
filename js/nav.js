@@ -170,3 +170,15 @@
     if (Math.abs(dx) > Math.max(45, Math.abs(finger.clientY - start.clientY))) show(index - Math.sign(dx));
   });
 })();
+
+import {newYear} from './new-year.js';
+const splash = document.querySelector('#intro');
+const celebrate = () => newYear(document.querySelector('.barra'));
+if (splash && !splash.hidden && !splash.classList.contains('lista')) {
+  const observer = new MutationObserver(() => {
+    if (!splash.classList.contains('lista')) return;
+    observer.disconnect();
+    celebrate();
+  });
+  observer.observe(splash, {attributes:true, attributeFilter:['class']});
+} else celebrate();
