@@ -10,12 +10,16 @@
     },
     {
       "source": "/admin",
-      "destination": "/admin/index.html"
+      "destination": "/api/site?panel=1"
+    },
+    {
+      "source": "/admin/index.html",
+      "destination": "/api/site?panel=1"
     }
   ],
   "functions": {
     "api/site.mjs": {
-      "includeFiles": "admin/{fields.json,template.html}"
+      "includeFiles": "admin/{index.html,fields.json,template.html}"
     }
   },
   "headers": [
@@ -24,7 +28,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co; object-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co; object-src 'none'; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-Frame-Options",
@@ -94,6 +98,15 @@
           "key": "X-Robots-Tag",
           "value": "noindex"
         },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(js|css)/(.*)",
+      "headers": [
         {
           "key": "Cross-Origin-Resource-Policy",
           "value": "same-origin"

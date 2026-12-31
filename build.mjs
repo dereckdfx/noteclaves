@@ -19,7 +19,7 @@ for (const dir of ['admin','assets/models','assets/images','assets/experiencias'
 // El alojamiento estático puede servir index.html. En Vercel la portada se renderiza con Supabase.
 if (!process.env.VERCEL) await writeFile('dist/index.html', home);
 for (const file of [
-  'admin/index.html','admin/editor.css','admin/template.html','admin/fields.json',
+  'admin/editor.css',
   'privacidad.html','terminos.html','robots.txt','sitemap.xml','google5b982c0d0e6ffb2e.html',
   'assets/images/favicon.svg','assets/images/ntc-social.jpg','assets/images/ntc-180.png',
   'assets/images/plan-2027-960.webp','assets/images/plan-2027-2640.webp'
@@ -34,9 +34,9 @@ for (const family of ['archivo','space-grotesk']) {
 }
 await build({
   define:{NTC_MODELS:JSON.stringify((await readdir('assets/models')).map(name => 'assets/models/'+name))},
-  entryPoints:['js/main.js','js/nav.js','admin/editor.mjs','css/styles.css'],
+  entryPoints:['js/main.js','js/nav.js','js/verify.js','admin/editor.mjs','css/styles.css'],
   outdir:'dist', bundle:true, splitting:true, format:'esm', target:'es2020',
-  minify:true, legalComments:'eof', loader:{'.woff2':'file','.woff':'file'},
+  minify:true, sourcemap:false, legalComments:'eof', loader:{'.woff2':'file','.woff':'file'},
   assetNames:'fonts/[name]-[hash]', chunkNames:'js/[name]-[hash]'
 });
 

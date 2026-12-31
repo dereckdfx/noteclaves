@@ -57,17 +57,14 @@ function openEditor(row) {
   select(0);
   refresh();
 }
-async function load() {
-  const get = async path => {
-    const response = await fetch(path, {cache:'no-store'});
-    if (!response.ok) throw Error();
-    return response;
-  };
-  const [config, schema, page] = await Promise.all([
-    get('/api/site?config=1'), get('/admin/fields.json'), get('/admin/template.html')
-  ]);
-  fields = await schema.json();
-  template = await page.text();
+async function loadFields(session) {
+  const response = await fetch('/api/site?editor=1',{
+    cache:'no-store',headers:{Authorization:'Bearer '+session.access_token}
+  });
+  if (!response.ok) throw Error();
+  ({fields,template} = await response.json());
+  $('sections').replaceChildren();
+  $('mobile').replaceChildren();
   sections = [...new Set(Object.values(fields).map(f => f[0]))];
   sections.forEach((name, i) => {
     const button = document.createElement('button');
@@ -79,10 +76,13 @@ async function load() {
     $('mobile').add(new Option(name, i));
   });
   $('mobile').onchange = event => select(event.target.selectedIndex);
+}
+async function load() {
+  const config = await fetch('/api/site?config=1',{cache:'no-store'});
+  if (!config.ok) throw Error();
   const {url, key} = await config.json();
   if (!url || !key) {
-    notice('Supabase pendiente de conexión. Puedes probar el editor sin cambiar la página pública.');
-    openEditor({content:{}});
+    notice('El panel de edición no está disponible en este momento.');
     return;
   }
   const {createClient} = await import('@supabase/supabase-js');
@@ -95,11 +95,10 @@ $('login').onsubmit = async event => {
   const form = event.target;
   form.querySelector('button').disabled = true;
   try {
-    const {error} = await client.auth.signInWithPassword(Object.fromEntries(new FormData(form)));
+    const {data:login,error} = await client.auth.signInWithPassword(Object.fromEntries(new FormData(form)));
     form.reset();
     if (error) throw error;
-    const membership = await client.from('ntc_editors').select('user_id').single();
-    if (!membership.data) throw Error();
+    await loadFields(login.session);
     const {data} = await client.from('ntc_site').select('revision,content').eq('id',1).single();
     if (!data) throw Error();
     notice('');
